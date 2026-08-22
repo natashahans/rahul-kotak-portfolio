@@ -23,6 +23,10 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
 
     const updatePlayingState = () => setIsPlaying(!video.paused);
     const updateFullscreenState = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const signalHeroReady = () => {
+      document.documentElement.dataset.heroMediaReady = "true";
+      window.dispatchEvent(new Event("portfolio:hero-ready"));
+    };
     const startAfterLoader = async () => {
       try {
         await video.play();
@@ -47,16 +51,23 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
     video.addEventListener("timeupdate", updateProgress);
     video.addEventListener("play", updatePlayingState);
     video.addEventListener("pause", updatePlayingState);
+    video.addEventListener("loadeddata", signalHeroReady, { once: true });
+    video.addEventListener("canplay", signalHeroReady, { once: true });
+    video.addEventListener("error", signalHeroReady, { once: true });
     document.addEventListener("fullscreenchange", updateFullscreenState);
     window.addEventListener("portfolio:ready", startAfterLoader);
     window.addEventListener("portfolio:sound", claimSound);
     visibilityObserver.observe(video);
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) signalHeroReady();
     if (document.documentElement.dataset.portfolioReady === "true") void startAfterLoader();
 
     return () => {
       video.removeEventListener("timeupdate", updateProgress);
       video.removeEventListener("play", updatePlayingState);
       video.removeEventListener("pause", updatePlayingState);
+      video.removeEventListener("loadeddata", signalHeroReady);
+      video.removeEventListener("canplay", signalHeroReady);
+      video.removeEventListener("error", signalHeroReady);
       document.removeEventListener("fullscreenchange", updateFullscreenState);
       window.removeEventListener("portfolio:ready", startAfterLoader);
       window.removeEventListener("portfolio:sound", claimSound);
@@ -133,7 +144,7 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="auto"
         onClick={togglePlayback}
       />
 

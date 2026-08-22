@@ -45,26 +45,59 @@ export default function Preloader() {
       document.body.style.overflow = previousOverflow;
     };
 
-    const context = gsap.context(() => {
-      const timeline = gsap.timeline({
-        defaults: { ease: "power3.out" },
-        onComplete: () => {
-          restoreScrolling();
-          revealPortfolio();
-          overlay.remove();
-        },
-      });
+    let context: gsap.Context | undefined;
+    let started = false;
+    let minimumElapsed = false;
+    let heroReady = document.documentElement.dataset.heroMediaReady === "true";
 
-      timeline
-        .to({}, { duration: 1.05 })
-        .to(".preloader-content", { opacity: 0, filter: "blur(6px)", duration: 0.32, ease: "power2.in" })
-        .call(restoreScrolling)
-        .to(overlay, { autoAlpha: 0, duration: 0.42, ease: "power2.inOut" }, "-=0.08")
-        .from(document.querySelectorAll(".hero-inner > *"), { opacity: 0, stagger: 0.04, duration: 0.42 }, "-=0.34");
-    }, overlay);
+    const startReveal = () => {
+      if (started) return;
+      started = true;
+      window.removeEventListener("portfolio:hero-ready", handleHeroReady);
+      clearTimeout(minimumTimer);
+      clearTimeout(safetyTimer);
+
+      context = gsap.context(() => {
+        const timeline = gsap.timeline({
+          defaults: { ease: "power3.out" },
+          onComplete: () => {
+            restoreScrolling();
+            revealPortfolio();
+            overlay.remove();
+          },
+        });
+
+        timeline
+          .to({}, { duration: 0.15 })
+          .to(".preloader-content", { opacity: 0, filter: "blur(6px)", duration: 0.32, ease: "power2.in" })
+          .call(restoreScrolling)
+          .to(overlay, { autoAlpha: 0, duration: 0.42, ease: "power2.inOut" }, "-=0.08")
+          .from(document.querySelectorAll(".hero-inner > *"), { opacity: 0, stagger: 0.04, duration: 0.42 }, "-=0.34");
+      }, overlay);
+    };
+
+    const revealWhenReady = () => {
+      if (minimumElapsed && heroReady) startReveal();
+    };
+
+    function handleHeroReady() {
+      heroReady = true;
+      revealWhenReady();
+    }
+
+    window.addEventListener("portfolio:hero-ready", handleHeroReady);
+    const minimumTimer = window.setTimeout(() => {
+      minimumElapsed = true;
+      revealWhenReady();
+    }, 1100);
+    // Never strand visitors behind the overlay if mobile media loading stalls.
+    const safetyTimer = window.setTimeout(startReveal, 5000);
 
     return () => {
-      context.revert();
+      window.removeEventListener("portfolio:hero-ready", handleHeroReady);
+      clearTimeout(minimumTimer);
+      clearTimeout(safetyTimer);
+      context?.revert();
       restoreScrolling();
     };
   }, []);
