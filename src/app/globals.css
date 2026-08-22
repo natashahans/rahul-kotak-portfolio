@@ -332,6 +332,7 @@ body {
 .film-panel-2 { z-index: 2; }
 .film-panel-3 { z-index: 3; }
 .film-panel-4 { z-index: 4; }
+.film-panel-5 { z-index: 5; }
 
 .film-button {
   position: relative;
