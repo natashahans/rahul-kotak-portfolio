@@ -11,7 +11,7 @@ export default function Hero() {
 
           <h1 className="hero-title">
             <span className="hero-title-desktop">Cinematic product<br />films for brands<br />that move fast.</span>
-            <span className="hero-title-mobile">Cinematic product<br />films for brands<br />that move fast.</span>
+            <span className="hero-title-mobile"><i>Cinematic product films</i><i>For brands that move fast.</i></span>
           </h1>
 
           <p className="hero-description">

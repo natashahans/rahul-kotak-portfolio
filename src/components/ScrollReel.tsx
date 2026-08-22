@@ -148,7 +148,7 @@ export default function ScrollReel() {
         {films.map((film, index) => (
           <article className={`film-panel film-panel-${index + 1}`} key={film.number}>
             <div className="film-button" onMouseEnter={(event) => moveCursor(index, event)} onMouseMove={(event) => moveCursor(index, event)} onMouseLeave={leaveCursor}>
-              <video ref={(node) => { videos.current[index] = node; }} src={film.src} autoPlay muted loop playsInline preload="metadata" onError={(event) => { if (!event.currentTarget.src.endsWith("hero-video.mp4")) event.currentTarget.src = "/videos/hero-video.mp4"; }} onClick={() => toggle(index)} />
+              <video ref={(node) => { videos.current[index] = node; }} src={film.src} poster={`/images/posters/project-${film.number}.jpg`} autoPlay muted loop playsInline preload="metadata" onError={(event) => { if (!event.currentTarget.src.endsWith("hero-video.mp4")) event.currentTarget.src = "/videos/hero-video.mp4"; }} onClick={() => toggle(index)} />
               <span className="film-shade" />
               <span className="film-topline"><i>{film.number} / 04</i></span>
               <span className="film-copy"><strong>{film.title}</strong><i>{film.discipline}</i></span>

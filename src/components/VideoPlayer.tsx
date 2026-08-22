@@ -101,15 +101,22 @@ export default function VideoPlayer() {
   }
 
   async function enterFullscreen() {
-    const player = videoRef.current?.parentElement;
+    const video = videoRef.current as (HTMLVideoElement & {
+      webkitEnterFullscreen?: () => void;
+      webkitExitFullscreen?: () => void;
+      webkitDisplayingFullscreen?: boolean;
+    }) | null;
 
-    if (!player) return;
+    if (!video) return;
 
     try {
       if (document.fullscreenElement) {
         await document.exitFullscreen();
-      } else {
-        await player.requestFullscreen();
+      } else if (video.requestFullscreen) {
+        await video.requestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        if (video.webkitDisplayingFullscreen && video.webkitExitFullscreen) video.webkitExitFullscreen();
+        else video.webkitEnterFullscreen();
       }
     } catch {
       console.error("Fullscreen is unavailable.");
@@ -122,6 +129,7 @@ export default function VideoPlayer() {
         ref={videoRef}
         className="hero-video"
         src="/videos/hero-video.mp4"
+        poster="/images/posters/hero-video.jpg"
         muted
         loop
         playsInline

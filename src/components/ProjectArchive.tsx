@@ -46,11 +46,13 @@ export default function ProjectArchive() {
   }, []);
 
   function preview(index: number) {
+    if (window.matchMedia("(max-width: 760px), (hover: none), (pointer: coarse)").matches) return;
     void videos.current[index]?.play();
     setPlaying((current) => current.map((value, i) => i === index ? true : value));
   }
 
   function stop(index: number) {
+    if (window.matchMedia("(max-width: 760px), (hover: none), (pointer: coarse)").matches) return;
     const video = videos.current[index];
     if (!video) return;
     video.pause();
@@ -68,6 +70,25 @@ export default function ProjectArchive() {
     setMuted((current) => current.map((value, i) => i === index ? video.muted : value));
   }
 
+  async function handleMediaClick(index: number) {
+    const video = videos.current[index];
+    if (!video) return;
+
+    if (window.matchMedia("(max-width: 760px), (hover: none), (pointer: coarse)").matches) {
+      if (video.paused) {
+        video.muted = false;
+        await video.play();
+        window.dispatchEvent(new CustomEvent("portfolio:sound", { detail: video }));
+      } else {
+        video.pause();
+      }
+      setMuted((current) => current.map((value, i) => i === index ? video.muted : value));
+      return;
+    }
+
+    await toggleSound(index);
+  }
+
   function moveCursor(event: React.MouseEvent<HTMLDivElement>) {
     sectionRef.current?.classList.remove("archive-is-scrolling");
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -76,10 +97,19 @@ export default function ProjectArchive() {
   }
 
   async function toggleMobileFullscreen(index: number) {
-    const media = videos.current[index]?.parentElement;
-    if (!media) return;
+    const video = videos.current[index] as (HTMLVideoElement & {
+      webkitEnterFullscreen?: () => void;
+      webkitExitFullscreen?: () => void;
+      webkitDisplayingFullscreen?: boolean;
+    }) | null;
+    if (!video) return;
+
     if (document.fullscreenElement) await document.exitFullscreen();
-    else await media.requestFullscreen();
+    else if (video.requestFullscreen) await video.requestFullscreen();
+    else if (video.webkitEnterFullscreen) {
+      if (video.webkitDisplayingFullscreen && video.webkitExitFullscreen) video.webkitExitFullscreen();
+      else video.webkitEnterFullscreen();
+    }
   }
 
   return (
@@ -95,10 +125,11 @@ export default function ProjectArchive() {
       <div className="archive-grid">
         {projects.map((project, index) => (
           <article className={`archive-card ${project.shape}`} key={project.number} onMouseEnter={() => preview(index)} onMouseLeave={() => stop(index)}>
-            <div className="archive-media" onMouseMove={moveCursor} onClick={() => toggleSound(index)}>
+            <div className="archive-media" onMouseMove={moveCursor} onClick={() => { void handleMediaClick(index); }}>
               <video
                 ref={(node) => { videos.current[index] = node; }}
                 src={`/videos/project-${project.file}.mp4`}
+                poster={`/images/posters/project-${project.file}.jpg`}
                 muted
                 loop
                 playsInline

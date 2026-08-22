@@ -3592,7 +3592,7 @@ html {
 .announcement-track {
   width: max-content;
   display: flex;
-  animation: announcement-marquee 28s linear infinite;
+  animation: announcement-marquee 20s linear infinite;
 }
 
 .announcement-track span {
@@ -3792,6 +3792,17 @@ html {
   .site-logo img { height: 17px; }
   .hero-title-desktop { display: none; }
   .hero-title-mobile { display: inline; }
+  .hero-title-mobile i {
+    display: block;
+    font-style: normal;
+    white-space: nowrap;
+  }
+
+  .hero-title {
+    font-size: clamp(20px, 6.2vw, 28px);
+    line-height: 1.08;
+    letter-spacing: -.065em;
+  }
 
   .archive-mobile-play {
     position: absolute;
@@ -3816,6 +3827,16 @@ html {
     width: 32px;
     height: 32px;
   }
+}
+
+/* Keep the supporting grid balanced through tablet and desktop widths. */
+@media (min-width: 761px) {
+  .archive-card:nth-child(1),
+  .archive-card:nth-child(5) { grid-column: 1 / span 4; margin-top: 90px; }
+  .archive-card:nth-child(2),
+  .archive-card:nth-child(6) { grid-column: 5 / span 8; margin-top: 0; }
+  .archive-card:nth-child(3) { grid-column: 1 / span 8; margin-top: 0; }
+  .archive-card:nth-child(4) { grid-column: 9 / span 4; margin-top: 90px; }
 }
 
 .hero-eyebrow,
