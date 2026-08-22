@@ -5,7 +5,7 @@ const query = `*[_type == "siteContent"][0]{
   announcement,
   hero{eyebrow,title,description,primaryLabel,primaryUrl,secondaryLabel,"media":{"url":video.asset->url,"poster":poster.asset->url}},
   clients[]{name,"logo":logo.asset->url},
-  projects[]{number,title,client,discipline,featured,shape,"media":{"url":video.asset->url,"poster":poster.asset->url},role,brief,deliverables,timeline,result},
+  projects[]{number,title,discipline,featured,shape,"media":{"url":video.asset->url,"poster":poster.asset->url}},
   services[]{number,title,description},
   testimonials[]{quote,name,role,company},
   about{kicker,title,lead,body,"portrait":portrait.asset->url,availability},

@@ -6,16 +6,10 @@ export type MediaAsset = {
 export type Project = {
   number: string;
   title: string;
-  client: string;
   discipline: string;
   featured: boolean;
   shape: "landscape" | "portrait";
   media: MediaAsset;
-  role: string;
-  brief: string;
-  deliverables: string;
-  timeline: string;
-  result: string;
 };
 
 export type Testimonial = {
@@ -60,14 +54,12 @@ export type SiteContent = {
 const project = (
   number: string,
   title: string,
-  client: string,
   discipline: string,
   featured: boolean,
   shape: "landscape" | "portrait" = "landscape",
 ): Project => ({
   number,
   title,
-  client,
   discipline,
   featured,
   shape,
@@ -75,11 +67,6 @@ const project = (
     url: `/videos/project-${number}.mp4`,
     poster: `/images/posters/project-${number}.jpg`,
   },
-  role: "Creative direction, visual development and final production",
-  brief: "Create a distinctive product film designed to hold attention and elevate the brand across digital channels.",
-  deliverables: "Hero film, social cutdowns and campaign-ready visual assets",
-  timeline: "Timeline to be confirmed with Rahul",
-  result: "Campaign outcome to be confirmed with Rahul",
 });
 
 export const defaultContent: SiteContent = {
@@ -101,16 +88,16 @@ export const defaultContent: SiteContent = {
     { name: "Christian Provenzano", logo: "/logos/christian.png" },
   ],
   projects: [
-    project("01", "Nusuk Falak", "Nusuk", "Fragrance campaign · CGI", true),
-    project("02", "Riiffs Parfums", "Riiffs Parfums", "Mezzo fragrance film · CGI", true),
-    project("03", "Ramon Bejar", "Ramon Bejar", "Dream Hashimi · CGI", true),
-    project("04", "Christian Provenzano", "Christian Provenzano", "Brand film · AI", true),
-    project("05", "Doré", "Doré", "Fashion campaign · AI", false, "portrait"),
-    project("06", "Riiffs Parfums", "Riiffs Parfums", "Product visualization · CGI", false),
-    project("07", "Zenith", "Zenith", "Fragrance film · CGI", false),
-    project("08", "Snowhite Arabia", "Snowhite Arabia", "Handcare commercial · AI", false, "portrait"),
-    project("09", "Sospiro Mezzo", "Sospiro", "Botanical product film · CGI", false, "portrait"),
-    project("10", "Sospiro", "Sospiro", "Brand campaign · AI", false),
+    project("01", "Nusuk Falak", "Fragrance campaign · CGI", true),
+    project("02", "Riiffs Parfums", "Mezzo fragrance film · CGI", true),
+    project("03", "Ramon Bejar", "Dream Hashimi · CGI", true),
+    project("04", "Christian Provenzano", "Brand film · AI", true),
+    project("05", "Doré", "Fashion campaign · AI", false, "portrait"),
+    project("06", "Riiffs Parfums", "Product visualization · CGI", false),
+    project("07", "Zenith", "Fragrance film · CGI", false),
+    project("08", "Snowhite Arabia", "Handcare commercial · AI", false, "portrait"),
+    project("09", "Sospiro Mezzo", "Botanical product film · CGI", false, "portrait"),
+    project("10", "Sospiro", "Brand campaign · AI", false),
   ],
   services: [
     { number: "01", title: "Product commercials", description: "Cinematic product films designed for launch, paid media and social." },
