@@ -14,12 +14,38 @@ import { getSiteContent } from "@/lib/get-site-content";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { seo } = await getSiteContent();
+  const content = await getSiteContent();
 
   return {
-    title: seo.title,
-    description: seo.description,
-    alternates: { canonical: seo.domain },
+    title: content.seo.title,
+    description: content.seo.description,
+
+    alternates: {
+      canonical: content.seo.domain,
+    },
+
+    openGraph: {
+      title: content.seo.title,
+      description: content.seo.description,
+      url: content.seo.domain,
+      siteName: "Rahul Kotak",
+      type: "website",
+      images: [
+        {
+          url: content.about.portrait,
+          width: 1200,
+          height: 1500,
+          alt: "Rahul Kotak — Visual Art Director & AI Filmmaker",
+        },
+      ],
+    },
+
+    twitter: {
+      card: "summary_large_image",
+      title: content.seo.title,
+      description: content.seo.description,
+      images: [content.about.portrait],
+    },
   };
 }
 
