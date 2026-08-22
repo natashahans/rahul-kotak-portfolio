@@ -2,11 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function VideoPlayer({ src, poster }: { src: string; poster?: string }) {
+export default function VideoPlayer({
+  src,
+  poster,
+}: {
+  src: string;
+  poster?: string;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const suppressMuteClickUntil = useRef(0);
 
-  const [isPlaying, setIsPlaying] = useState(false);
+  // The hero is intended to autoplay, so the initial UI should
+  // immediately show the pause icon.
+  const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [progress, setProgress] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -22,54 +30,80 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
       setProgress((video.currentTime / video.duration) * 100);
     };
 
-    const updatePlayingState = () => setIsPlaying(!video.paused);
-    const updateFullscreenState = () => setIsFullscreen(Boolean(document.fullscreenElement));
-    const signalHeroReady = () => {
-      document.documentElement.dataset.heroMediaReady = "true";
-      window.dispatchEvent(new Event("portfolio:hero-ready"));
+    const updatePlayingState = () => {
+      setIsPlaying(!video.paused);
     };
-    const startAfterLoader = async () => {
+
+    const updateFullscreenState = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+
+    const startVideo = async () => {
+      // Muted autoplay is allowed by modern browsers.
+      video.muted = true;
+      setIsMuted(true);
+
       try {
         await video.play();
+        setIsPlaying(true);
       } catch {
         setIsPlaying(false);
       }
     };
+
     const claimSound = (event: Event) => {
       const active = (event as CustomEvent<HTMLVideoElement>).detail;
+
       if (active !== video) {
         video.muted = true;
         setIsMuted(true);
       }
     };
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < 0.3 && !video.muted) {
-        video.muted = true;
-        setIsMuted(true);
+
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        // Automatically mute the hero when it leaves the viewport.
+        if (entry.intersectionRatio < 0.3 && !video.muted) {
+          video.muted = true;
+          setIsMuted(true);
+        }
+      },
+      {
+        threshold: [0, 0.3, 0.7],
       }
-    }, { threshold: [0, 0.3, 0.7] });
+    );
 
     video.addEventListener("timeupdate", updateProgress);
     video.addEventListener("play", updatePlayingState);
     video.addEventListener("pause", updatePlayingState);
-    video.addEventListener("loadedmetadata", signalHeroReady, { once: true });
-    video.addEventListener("error", signalHeroReady, { once: true });
-    document.addEventListener("fullscreenchange", updateFullscreenState);
-    window.addEventListener("portfolio:ready", startAfterLoader);
+
+    document.addEventListener(
+      "fullscreenchange",
+      updateFullscreenState
+    );
+
     window.addEventListener("portfolio:sound", claimSound);
+
     visibilityObserver.observe(video);
-    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) signalHeroReady();
-    if (document.documentElement.dataset.portfolioReady === "true") void startAfterLoader();
+
+    // Sync the controls with the video's current state.
+    setIsPlaying(!video.paused);
+
+    // Start immediately instead of waiting for the removed preloader.
+    void startVideo();
 
     return () => {
       video.removeEventListener("timeupdate", updateProgress);
       video.removeEventListener("play", updatePlayingState);
       video.removeEventListener("pause", updatePlayingState);
-      video.removeEventListener("loadedmetadata", signalHeroReady);
-      video.removeEventListener("error", signalHeroReady);
-      document.removeEventListener("fullscreenchange", updateFullscreenState);
-      window.removeEventListener("portfolio:ready", startAfterLoader);
+
+      document.removeEventListener(
+        "fullscreenchange",
+        updateFullscreenState
+      );
+
       window.removeEventListener("portfolio:sound", claimSound);
+
       visibilityObserver.disconnect();
     };
   }, []);
@@ -82,11 +116,13 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
     if (video.paused) {
       try {
         await video.play();
+        setIsPlaying(true);
       } catch {
         setIsPlaying(false);
       }
     } else {
       video.pause();
+      setIsPlaying(false);
     }
   }
 
@@ -96,20 +132,34 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
     if (!video) return;
 
     video.muted = !video.muted;
-    if (!video.muted) window.dispatchEvent(new CustomEvent("portfolio:sound", { detail: video }));
+
+    if (!video.muted) {
+      window.dispatchEvent(
+        new CustomEvent("portfolio:sound", {
+          detail: video,
+        })
+      );
+    }
+
     setIsMuted(video.muted);
   }
 
-  function handleMutePointerUp(event: React.PointerEvent<HTMLButtonElement>) {
+  function handleMutePointerUp(
+    event: React.PointerEvent<HTMLButtonElement>
+  ) {
     if (event.pointerType === "mouse") return;
+
     event.preventDefault();
     event.stopPropagation();
+
     suppressMuteClickUntil.current = performance.now() + 500;
+
     toggleMute();
   }
 
   function handleMuteClick() {
     if (performance.now() < suppressMuteClickUntil.current) return;
+
     toggleMute();
   }
 
@@ -120,15 +170,18 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
     if (!video || !Number.isFinite(video.duration)) return;
 
     video.currentTime = (value / 100) * video.duration;
+
     setProgress(value);
   }
 
   async function enterFullscreen() {
-    const video = videoRef.current as (HTMLVideoElement & {
-      webkitEnterFullscreen?: () => void;
-      webkitExitFullscreen?: () => void;
-      webkitDisplayingFullscreen?: boolean;
-    }) | null;
+    const video = videoRef.current as
+      | (HTMLVideoElement & {
+          webkitEnterFullscreen?: () => void;
+          webkitExitFullscreen?: () => void;
+          webkitDisplayingFullscreen?: boolean;
+        })
+      | null;
 
     if (!video) return;
 
@@ -138,8 +191,14 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
       } else if (video.requestFullscreen) {
         await video.requestFullscreen();
       } else if (video.webkitEnterFullscreen) {
-        if (video.webkitDisplayingFullscreen && video.webkitExitFullscreen) video.webkitExitFullscreen();
-        else video.webkitEnterFullscreen();
+        if (
+          video.webkitDisplayingFullscreen &&
+          video.webkitExitFullscreen
+        ) {
+          video.webkitExitFullscreen();
+        } else {
+          video.webkitEnterFullscreen();
+        }
       }
     } catch {
       console.error("Fullscreen is unavailable.");
@@ -153,6 +212,7 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
         className="hero-video"
         src={src}
         poster={poster}
+        autoPlay
         muted
         loop
         playsInline
@@ -189,7 +249,11 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
           value={progress}
           onChange={seekVideo}
           aria-label="Video progress"
-          style={{ "--progress": `${progress}%` } as React.CSSProperties}
+          style={
+            {
+              "--progress": `${progress}%`,
+            } as React.CSSProperties
+          }
         />
 
         <button
@@ -201,6 +265,7 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 10v4h4l5 4V6L9 10H5Z" />
+
             {isMuted ? (
               <>
                 <path d="m17 9 4 6" />
@@ -216,7 +281,9 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
           className="round-control"
           type="button"
           onClick={enterFullscreen}
-          aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          aria-label={
+            isFullscreen ? "Exit fullscreen" : "Enter fullscreen"
+          }
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4" />
