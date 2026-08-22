@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import Preloader from "@/components/Preloader";
 import SmoothScroll from "@/components/SmoothScroll";
+import ScrollReveals from "@/components/ScrollReveals";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Hero from "@/components/Hero";
 import ClientStrip from "@/components/ClientStrip";
@@ -19,16 +20,21 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Home() {
   const content = await getSiteContent();
+  const featuredProjects = content.projects.filter((project) => project.featured).slice(0, 4);
+  if (featuredProjects.length >= 3) {
+    [featuredProjects[1], featuredProjects[2]] = [featuredProjects[2], featuredProjects[1]];
+  }
   return (
     <main>
       <Preloader />
       <AnnouncementBar message={content.announcement} href={content.hero.primaryUrl} />
       <SmoothScroll />
+      <ScrollReveals />
       <Header />
       <Hero content={content.hero} />
       <ClientStrip clients={content.clients} />
       <div className="work-world">
-        <ScrollReel films={content.projects.filter((project) => project.featured).slice(0, 4)} />
+        <ScrollReel films={featuredProjects} />
         <ProjectArchive projects={content.projects.filter((project) => !project.featured)} />
       </div>
       <ServicesSection services={content.services} />
