@@ -40,7 +40,7 @@ export default function SmoothScroll() {
       // Short jumps stay quick.
       // Long jumps get progressively more time.
       const duration = Math.min(
-        2.4,
+        2.3,
         Math.max(1.05, 1.05 + distance / 4500)
       );
 
