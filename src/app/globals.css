@@ -1295,7 +1295,7 @@ video {
     width: auto;
     min-height: auto;
 
-    padding: 125px 20px 80px;
+    padding: 125px 20px 50px;
   }
 
   .hero-copy {
@@ -1352,7 +1352,7 @@ video {
   }
 
   .hero-inner {
-    padding-top: 105px;
+    padding-top: 40px;
   }
 
   .hero-eyebrow {
@@ -1785,7 +1785,7 @@ video {
     display: block;
     width: 100%;
     min-height: auto;
-    padding: 120px 14px 96px;
+    padding: 120px 14px 40px;
   }
 
   .hero-copy {
@@ -4397,9 +4397,9 @@ html {
 
 @media (max-width: 760px) {
   .hero-inner {
-    min-height: calc(100svh + 60px);
+    min-height: auto;
     padding-top: 112px;
-    padding-bottom: 110px;
+    padding-bottom: 98px;
   }
 
   .hero-title {
