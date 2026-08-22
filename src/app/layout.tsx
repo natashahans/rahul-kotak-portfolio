@@ -29,8 +29,8 @@ const structuredData = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Rahul Kotak",
-  url: "https://rahul-kotak.vercel.app",
-  image: "https://rahul-kotak.vercel.app/images/rahul-kotak-portrait.jpg",
+  url: "https://rahulkotak.com",
+  image: "https://rahulkotak.com/images/rahul-kotak-portrait.jpg",
   jobTitle: "Visual Art Director & Senior AI Filmmaker",
   email: "mailto:RKotak99@gmail.com",
   sameAs: [
@@ -52,7 +52,7 @@ const structuredData = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://rahul-kotak.vercel.app"),
+  metadataBase: new URL("https://rahulkotak.com"),
   title: {
     default: "Rahul Kotak — Visual Art Director & Senior AI Filmmaker",
     template: "%s — Rahul Kotak",

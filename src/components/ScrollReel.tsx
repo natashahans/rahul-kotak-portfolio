@@ -1,15 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { Project } from "@/lib/content";
 
-const films = [
-  { number: "01", title: "Nusuk Falak", discipline: "Fragrance campaign · CGI", src: "/videos/project-01.mp4" },
-  { number: "02", title: "Riiffs Parfums", discipline: "Mezzo fragrance film · CGI", src: "/videos/project-02.mp4" },
-  { number: "03", title: "Ramon Bejar", discipline: "Dream Hashimi · CGI", src: "/videos/project-03.mp4" },
-  { number: "04", title: "Christian Provenzano", discipline: "Brand film · AI", src: "/videos/project-04.mp4" },
-];
-
-export default function ScrollReel() {
+export default function ScrollReel({ films }: { films: Project[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const videos = useRef<Array<HTMLVideoElement | null>>([]);
   const activeFilm = useRef<HTMLDivElement | null>(null);
@@ -148,7 +142,7 @@ export default function ScrollReel() {
         {films.map((film, index) => (
           <article className={`film-panel film-panel-${index + 1}`} key={film.number}>
             <div className="film-button" onMouseEnter={(event) => moveCursor(index, event)} onMouseMove={(event) => moveCursor(index, event)} onMouseLeave={leaveCursor}>
-              <video ref={(node) => { videos.current[index] = node; }} src={film.src} poster={`/images/posters/project-${film.number}.jpg`} autoPlay muted loop playsInline preload="metadata" onError={(event) => { if (!event.currentTarget.src.endsWith("hero-video.mp4")) event.currentTarget.src = "/videos/hero-video.mp4"; }} onClick={() => toggle(index)} />
+              <video ref={(node) => { videos.current[index] = node; }} src={film.media.url} poster={film.media.poster} autoPlay muted loop playsInline preload="metadata" onError={(event) => { if (!event.currentTarget.src.endsWith("hero-video.mp4")) event.currentTarget.src = "/videos/hero-video.mp4"; }} onClick={() => toggle(index)} />
               <span className="film-shade" />
               <span className="film-topline"><i>{film.number} / 04</i></span>
               <span className="film-copy"><strong>{film.title}</strong><i>{film.discipline}</i></span>

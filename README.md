@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rahul Kotak Portfolio
 
-## Getting Started
+A CMS-managed portfolio for Rahul Kotak, Visual Art Director and Senior AI Filmmaker.
 
-First, run the development server:
+## Ownership and services
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Website: Next.js
+- Content management and media: Sanity Free
+- Hosting target: Cloudflare Workers Free
+- Domain: `rahulkotak.com`
+- Editor: `/studio`
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The public website has a complete built-in fallback, so it remains usable before Sanity is connected. Once configured, published Sanity content replaces that fallback automatically.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env.local`.
+3. Add the Sanity project ID and dataset.
+4. Run `npm run dev`.
+5. Open `/studio` to edit content.
 
-## Learn More
+## Free Sanity setup
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a free project at Sanity.
+2. Use the `production` dataset.
+3. Add the project ID to `NEXT_PUBLIC_SANITY_PROJECT_ID`.
+4. Add `http://localhost:3000` and the final production domain as allowed CORS origins in Sanity Manage.
+5. Open `/studio`, sign in, create one **Portfolio content** document, and populate it.
+6. Upload replacement videos to their matching project records before deleting local fallback media.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Sanity controls the announcement, hero, clients, projects, production context, services, testimonials, About section, contact details and SEO.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Video mapping
 
-## Deploy on Vercel
+| File | Project |
+| --- | --- |
+| `hero-video.mp4` | Hero showreel |
+| `project-01.mp4` | Nusuk Falak |
+| `project-02.mp4` | Riiffs Parfums — Mezzo fragrance film |
+| `project-03.mp4` | Ramon Bejar — Dream Hashimi |
+| `project-04.mp4` | Christian Provenzano |
+| `project-05.mp4` | Doré |
+| `project-06.mp4` | Riiffs Parfums — product visualization |
+| `project-07.mp4` | Zenith |
+| `project-08.mp4` | Snowhite Arabia |
+| `project-09.mp4` | Sospiro Mezzo |
+| `project-10.mp4` | Sospiro brand campaign |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Do not delete `public/videos` until every Sanity record has a successfully uploaded video and the production site has been checked.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Validation and deployment
+
+- `npm run build`
+- `npm run lint`
+- `npm run preview:cloudflare`
+- `npm run deploy:cloudflare`
+
+Add the Sanity environment variables in Cloudflare before deployment. Connect both `rahulkotak.com` and `www.rahulkotak.com`, then redirect one version to the other.
+
+Free service remains subject to provider quotas and policy changes. Monitor Sanity asset/bandwidth use and Cloudflare request use after launch.

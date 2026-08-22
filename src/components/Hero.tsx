@@ -1,37 +1,47 @@
 import VideoPlayer from "@/components/VideoPlayer";
+import type { SiteContent } from "@/lib/content";
 
-export default function Hero() {
+function splitTitle(title: string) {
+  const words = title.trim().split(/\s+/);
+  const target = Math.ceil(words.length / 3);
+  return [words.slice(0, target), words.slice(target, target * 2), words.slice(target * 2)]
+    .filter((line) => line.length)
+    .map((line) => line.join(" "));
+}
+
+export default function Hero({ content }: { content: SiteContent["hero"] }) {
+  const mobileTitleLines = splitTitle(content.title);
   return (
     <section className="hero">
       <div className="hero-inner">
         <div className="hero-copy">
           <p className="hero-eyebrow">
-            VISUAL ART DIRECTOR &amp; SENIOR AI FILMMAKER · DUBAI
+            {content.eyebrow}
           </p>
 
           <h1 className="hero-title">
-            <span className="hero-title-desktop">Cinematic product<br />films for brands<br />that move fast.</span>
-            <span className="hero-title-mobile"><i>Cinematic product films</i><i>For brands that move fast.</i></span>
+            <span className="hero-title-desktop">{content.title}</span>
+            <span className="hero-title-mobile">{mobileTitleLines.map((line) => <i key={line}>{line}</i>)}</span>
           </h1>
 
           <p className="hero-description">
-            Product commercials, brand films and campaigns—created with AI and 3D.
+            {content.description}
           </p>
 
           <div className="hero-actions">
-            <a className="primary-button" href="#contact">
-              <span>Book a call</span>
+            <a className="primary-button" href={content.primaryUrl}>
+              <span>{content.primaryLabel}</span>
             </a>
 
             <a className="secondary-link" href="#work">
-              <span>View work →</span>
+              <span>{content.secondaryLabel}</span>
             </a>
           </div>
 
         </div>
 
         <div className="hero-media">
-          <VideoPlayer />
+          <VideoPlayer src={content.media.url} poster={content.media.poster} />
         </div>
       </div>
     </section>

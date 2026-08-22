@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function VideoPlayer() {
+export default function VideoPlayer({ src, poster }: { src: string; poster?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
@@ -128,8 +128,8 @@ export default function VideoPlayer() {
       <video
         ref={videoRef}
         className="hero-video"
-        src="/videos/hero-video.mp4"
-        poster="/images/posters/hero-video.jpg"
+        src={src}
+        poster={poster}
         muted
         loop
         playsInline

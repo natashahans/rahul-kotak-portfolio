@@ -1,29 +1,39 @@
 import Header from "@/components/Header";
+import Preloader from "@/components/Preloader";
+import SmoothScroll from "@/components/SmoothScroll";
+import AnnouncementBar from "@/components/AnnouncementBar";
 import Hero from "@/components/Hero";
 import ClientStrip from "@/components/ClientStrip";
 import ScrollReel from "@/components/ScrollReel";
 import ProjectArchive from "@/components/ProjectArchive";
-import AboutSection from "@/components/AboutSection";
-import SmoothScroll from "@/components/SmoothScroll";
-import Preloader from "@/components/Preloader";
 import ServicesSection from "@/components/ServicesSection";
-import AnnouncementBar from "@/components/AnnouncementBar";
+import AboutSection from "@/components/AboutSection";
+import TestimonialsSection from "@/components/TestimonialsSection";
+import { getSiteContent } from "@/lib/get-site-content";
+import type { Metadata } from "next";
 
-export default function Home() {
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getSiteContent();
+  return { title: seo.title, description: seo.description, alternates: { canonical: seo.domain } };
+}
+
+export default async function Home() {
+  const content = await getSiteContent();
   return (
     <main>
       <Preloader />
-      <AnnouncementBar />
+      <AnnouncementBar message={content.announcement} href={content.hero.primaryUrl} />
       <SmoothScroll />
       <Header />
-      <Hero />
-      <ClientStrip />
+      <Hero content={content.hero} />
+      <ClientStrip clients={content.clients} />
       <div className="work-world">
-        <ScrollReel />
-        <ProjectArchive />
+        <ScrollReel films={content.projects.filter((project) => project.featured).slice(0, 4)} />
+        <ProjectArchive projects={content.projects.filter((project) => !project.featured)} />
       </div>
-      <ServicesSection />
-      <AboutSection />
+      <ServicesSection services={content.services} />
+      <TestimonialsSection testimonials={content.testimonials} />
+      <AboutSection about={content.about} contact={content.contact} />
     </main>
   );
 }

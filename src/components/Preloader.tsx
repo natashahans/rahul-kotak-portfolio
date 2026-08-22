@@ -56,11 +56,11 @@ export default function Preloader() {
       });
 
       timeline
-        .to({}, { duration: 1.65 })
-        .to(".preloader-content", { opacity: 0, filter: "blur(6px)", duration: 0.45, ease: "power2.in" })
+        .to({}, { duration: 1.05 })
+        .to(".preloader-content", { opacity: 0, filter: "blur(6px)", duration: 0.32, ease: "power2.in" })
         .call(restoreScrolling)
-        .to(overlay, { autoAlpha: 0, duration: 0.8, ease: "power2.inOut" }, "-=0.2")
-        .from(document.querySelectorAll(".hero-inner > *"), { opacity: 0, stagger: 0.04, duration: 0.65 }, "-=0.62");
+        .to(overlay, { autoAlpha: 0, duration: 0.42, ease: "power2.inOut" }, "-=0.08")
+        .from(document.querySelectorAll(".hero-inner > *"), { opacity: 0, stagger: 0.04, duration: 0.42 }, "-=0.34");
     }, overlay);
 
     return () => {
