@@ -30,6 +30,12 @@ export const siteContentType = defineType({
       defineField({ name: "shape", title: "Card shape", type: "string", description: "Controls the layout in More Commercial Work.", options: { list: ["landscape", "portrait"], layout: "radio" }, initialValue: "landscape" }),
       defineField({ name: "video", title: "Video", type: "file", options: { accept: "video/*" }, validation: (rule) => rule.required() }),
       defineField({ name: "poster", title: "Cover image", type: "image", description: "Displayed before the video starts loading or playing.", options: { hotspot: true } }),
+      defineField({ name: "client", type: "string", hidden: true, readOnly: true }),
+      defineField({ name: "role", type: "string", hidden: true, readOnly: true }),
+      defineField({ name: "brief", type: "text", hidden: true, readOnly: true }),
+      defineField({ name: "deliverables", type: "string", hidden: true, readOnly: true }),
+      defineField({ name: "timeline", type: "string", hidden: true, readOnly: true }),
+      defineField({ name: "result", type: "text", hidden: true, readOnly: true }),
     ], preview: { select: { title: "title", subtitle: "discipline", media: "poster" } } })] }),
     defineField({ name: "services", type: "array", of: [defineArrayMember({ type: "object", fields: [
       defineField({ name: "number", type: "string" }), defineField({ name: "title", type: "string" }), defineField({ name: "description", type: "text", rows: 2 }),
