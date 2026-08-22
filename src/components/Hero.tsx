@@ -2,6 +2,10 @@ import VideoPlayer from "@/components/VideoPlayer";
 import type { SiteContent } from "@/lib/content";
 
 function splitTitle(title: string) {
+  if (title.trim().toLowerCase() === "cinematic product films for brands that move fast.") {
+    return ["Cinematic product", "Films for brands", "That move fast."];
+  }
+
   const words = title.trim().split(/\s+/);
   const target = Math.ceil(words.length / 3);
   return [words.slice(0, target), words.slice(target, target * 2), words.slice(target * 2)]

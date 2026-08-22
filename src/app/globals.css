@@ -4426,3 +4426,9 @@ html {
     transform: none !important;
   }
 }
+
+@media (max-width: 380px) {
+  .hero-title {
+    font-size: clamp(29px, 8.6vw, 34px) !important;
+  }
+}
