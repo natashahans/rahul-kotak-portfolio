@@ -119,19 +119,19 @@ export default function ProjectArchive({ projects }: { projects: Project[] }) {
         {projects.slice(0, 4).map(renderProject)}
       </div>
       {projects.length > 4 && (
-        <div className="archive-toggle-wrap">
-          <button className="archive-toggle" type="button" aria-expanded={expanded} onClick={() => setExpanded((current) => !current)}>
-            {expanded ? "Show fewer projects" : `View ${projects.length - 4} more projects`}
-          </button>
-        </div>
-      )}
-      {projects.length > 4 && (
         <div className={`archive-extra-shell ${expanded ? "is-open" : ""}`} aria-hidden={!expanded} inert={!expanded}>
           <div className="archive-extra-inner">
             <div className="archive-grid archive-grid-extra">
               {projects.slice(4).map((project, index) => renderProject(project, index + 4))}
             </div>
           </div>
+        </div>
+      )}
+      {projects.length > 4 && (
+        <div className="archive-toggle-wrap">
+          <button className="archive-toggle" type="button" aria-expanded={expanded} onClick={() => setExpanded((current) => !current)}>
+            {expanded ? "Show fewer projects" : `View ${projects.length - 4} more projects`}
+          </button>
         </div>
       )}
     </section>

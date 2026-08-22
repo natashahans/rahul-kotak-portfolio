@@ -4464,7 +4464,8 @@ html {
   display: grid;
   grid-template-rows: 0fr;
   margin-top: 0;
-  transition: grid-template-rows 650ms cubic-bezier(.22, 1, .36, 1), margin-top 650ms cubic-bezier(.22, 1, .36, 1);
+  overflow-anchor: none;
+  transition: grid-template-rows 750ms cubic-bezier(.65, 0, .35, 1), margin-top 750ms cubic-bezier(.65, 0, .35, 1);
 }
 
 .archive-extra-inner {
@@ -4487,6 +4488,10 @@ html {
 .archive-extra-shell.is-open .archive-grid-extra {
   opacity: 1;
   transform: none;
+}
+
+.archive-toggle-wrap {
+  overflow-anchor: none;
 }
 
 @media (min-width: 801px) {
