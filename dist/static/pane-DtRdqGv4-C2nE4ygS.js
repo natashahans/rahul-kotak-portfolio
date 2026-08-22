@@ -1,1 +1,0 @@
-import{t as e}from"./sanity-cE81C0pf.js";export{e as default};
