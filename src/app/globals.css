@@ -4548,18 +4548,6 @@ html {
 }
 
 /* A consistent, airier display-type rhythm across the portfolio. */
-.site-logo-wordmark {
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: .01em;
-  word-spacing: .08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
 .hero-title {
   letter-spacing: -.025em;
 }
@@ -4582,12 +4570,6 @@ html {
 }
 
 @media (max-width: 760px) {
-  .site-logo-wordmark {
-    font-size: 17px;
-    letter-spacing: .015em;
-    word-spacing: .1em;
-  }
-
   .hero-title {
     letter-spacing: -.025em !important;
   }
