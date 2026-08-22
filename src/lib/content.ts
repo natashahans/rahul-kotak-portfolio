@@ -75,7 +75,7 @@ export const defaultContent: SiteContent = {
     eyebrow: "VISUAL ART DIRECTOR & SENIOR AI FILMMAKER · DUBAI",
     title: "Cinematic product films for brands that move fast.",
     description: "Product commercials, brand films and campaigns—created with AI and 3D.",
-    primaryLabel: "Book a call",
+    primaryLabel: "Start a project",
     primaryUrl: "#contact",
     secondaryLabel: "View work →",
     media: { url: "/videos/hero-video.mp4", poster: "/images/posters/hero-video.jpg" },

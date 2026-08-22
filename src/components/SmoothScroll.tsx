@@ -9,14 +9,54 @@ export default function SmoothScroll() {
 
     const lenis = new Lenis({
       autoRaf: true,
-      anchors: true,
+      anchors: false,
       duration: 1.05,
       smoothWheel: true,
       syncTouch: false,
       wheelMultiplier: 0.82,
     });
 
-    return () => lenis.destroy();
+    const handleAnchorClick = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(
+        'a[href^="#"]'
+      );
+
+      if (!link) return;
+
+      const href = link.getAttribute("href");
+      if (!href || href === "#") return;
+
+      const target = document.querySelector<HTMLElement>(href);
+      if (!target) return;
+
+      event.preventDefault();
+
+      const currentY = window.scrollY;
+      const targetY =
+        target.getBoundingClientRect().top + window.scrollY;
+
+      const distance = Math.abs(targetY - currentY);
+
+      // Short jumps stay quick.
+      // Long jumps get progressively more time.
+      const duration = Math.min(
+        2.4,
+        Math.max(1.05, 1.05 + distance / 4500)
+      );
+
+      lenis.scrollTo(target, {
+        duration,
+      });
+
+      window.history.pushState(null, "", href);
+    };
+
+    document.addEventListener("click", handleAnchorClick);
+
+    return () => {
+      document.removeEventListener("click", handleAnchorClick);
+      lenis.destroy();
+    };
   }, []);
 
   return null;
