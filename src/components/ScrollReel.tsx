@@ -10,8 +10,14 @@ export default function ScrollReel({ films }: { films: Project[] }) {
   const pointer = useRef({ x: 0, y: 0 });
   const cursor = useRef<HTMLSpanElement | null>(null);
   const activeIndex = useRef<number | null>(null);
-  const [playing, setPlaying] = useState<boolean[]>(films.map(() => true));
-  const [muted, setMuted] = useState<boolean[]>(films.map(() => true));
+
+  const [playing, setPlaying] = useState<boolean[]>(
+    films.map(() => true)
+  );
+
+  const [muted, setMuted] = useState<boolean[]>(
+    films.map(() => true)
+  );
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -19,11 +25,16 @@ export default function ScrollReel({ films }: { films: Project[] }) {
 
     let frame = 0;
 
-    const smoothstep = (start: number, end: number, value: number) => {
+    const smoothstep = (
+      start: number,
+      end: number,
+      value: number
+    ) => {
       const amount = Math.min(
         1,
         Math.max(0, (value - start) / (end - start))
       );
+
       return amount * amount * (3 - 2 * amount);
     };
 
@@ -33,12 +44,17 @@ export default function ScrollReel({ films }: { films: Project[] }) {
       const rect = section.getBoundingClientRect();
       const sectionTop = window.scrollY + rect.top;
 
-      // Always use the actual final film, whether there are 4, 5, 6, etc.
-      const filmPanels = section.querySelectorAll<HTMLElement>(".film-panel");
-      const lastPanel = filmPanels[filmPanels.length - 1];
+      const filmPanels =
+        section.querySelectorAll<HTMLElement>(".film-panel");
 
-      const lastTop = sectionTop + (lastPanel?.offsetTop ?? 0);
-      const lastHeight = lastPanel?.offsetHeight ?? window.innerHeight;
+      const lastPanel =
+        filmPanels[filmPanels.length - 1];
+
+      const lastTop =
+        sectionTop + (lastPanel?.offsetTop ?? 0);
+
+      const lastHeight =
+        lastPanel?.offsetHeight ?? window.innerHeight;
 
       const isCompact = window.innerWidth <= 760;
 
@@ -50,7 +66,11 @@ export default function ScrollReel({ films }: { films: Project[] }) {
         ? sectionTop - window.innerHeight * 0.66
         : sectionTop - window.innerHeight * 0.04;
 
-      const fadeIn = smoothstep(fadeStart, fadeEnd, window.scrollY);
+      const fadeIn = smoothstep(
+        fadeStart,
+        fadeEnd,
+        window.scrollY
+      );
 
       const fadeOut =
         1 -
@@ -61,8 +81,14 @@ export default function ScrollReel({ films }: { films: Project[] }) {
         );
 
       const darkness = Math.min(fadeIn, fadeOut);
-      const background = Math.round(255 - darkness * 249);
-      const foreground = Math.round(23 + darkness * 221);
+
+      const background = Math.round(
+        255 - darkness * 249
+      );
+
+      const foreground = Math.round(
+        23 + darkness * 221
+      );
 
       section.style.setProperty(
         "--work-bg",
@@ -81,7 +107,9 @@ export default function ScrollReel({ films }: { films: Project[] }) {
     };
 
     const requestUpdate = () => {
-      if (!frame) frame = requestAnimationFrame(updateTheme);
+      if (!frame) {
+        frame = requestAnimationFrame(updateTheme);
+      }
 
       const film = activeFilm.current;
       const label = cursor.current;
@@ -93,29 +121,55 @@ export default function ScrollReel({ films }: { films: Project[] }) {
         );
 
         label.style.opacity =
-          element && film.contains(element) ? "1" : "0";
+          element && film.contains(element)
+            ? "1"
+            : "0";
       }
     };
 
     updateTheme();
 
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate);
+    window.addEventListener(
+      "scroll",
+      requestUpdate,
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "resize",
+      requestUpdate
+    );
 
     return () => {
-      window.removeEventListener("scroll", requestUpdate);
-      window.removeEventListener("resize", requestUpdate);
+      window.removeEventListener(
+        "scroll",
+        requestUpdate
+      );
 
-      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener(
+        "resize",
+        requestUpdate
+      );
+
+      if (frame) {
+        cancelAnimationFrame(frame);
+      }
     };
   }, []);
 
   useEffect(() => {
-    const syncMutedState = () =>
-      setMuted(videos.current.map((video) => video?.muted ?? true));
+    const syncMutedState = () => {
+      setMuted(
+        videos.current.map(
+          (video) => video?.muted ?? true
+        )
+      );
+    };
 
     const claimSound = (event: Event) => {
-      const active = (event as CustomEvent<HTMLVideoElement>).detail;
+      const active = (
+        event as CustomEvent<HTMLVideoElement>
+      ).detail;
 
       videos.current.forEach((video) => {
         if (video && video !== active) {
@@ -129,32 +183,48 @@ export default function ScrollReel({ films }: { films: Project[] }) {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          const video = entry.target as HTMLVideoElement;
+          const video =
+            entry.target as HTMLVideoElement;
 
-          if (entry.intersectionRatio < 0.35 && !video.muted) {
+          if (
+            entry.intersectionRatio < 0.35 &&
+            !video.muted
+          ) {
             video.muted = true;
           }
         });
 
         syncMutedState();
       },
-      { threshold: [0, 0.35, 0.7] }
+      {
+        threshold: [0, 0.35, 0.7],
+      }
     );
 
     videos.current.forEach((video) => {
-      if (video) observer.observe(video);
+      if (video) {
+        observer.observe(video);
+      }
     });
 
-    window.addEventListener("portfolio:sound", claimSound);
+    window.addEventListener(
+      "portfolio:sound",
+      claimSound
+    );
 
     return () => {
       observer.disconnect();
-      window.removeEventListener("portfolio:sound", claimSound);
+
+      window.removeEventListener(
+        "portfolio:sound",
+        claimSound
+      );
     };
   }, []);
 
   async function toggle(index: number) {
     const video = videos.current[index];
+
     if (!video) return;
 
     if (video.paused) {
@@ -163,29 +233,44 @@ export default function ScrollReel({ films }: { films: Project[] }) {
       video.pause();
     }
 
-    if (activeIndex.current === index && cursor.current) {
-      cursor.current.textContent = video.paused ? "Play" : "Pause";
+    if (
+      activeIndex.current === index &&
+      cursor.current
+    ) {
+      cursor.current.textContent =
+        video.paused ? "Play" : "Pause";
     }
 
     setPlaying((current) =>
-      current.map((value, i) => (i === index ? !video.paused : value))
+      current.map((value, i) =>
+        i === index
+          ? !video.paused
+          : value
+      )
     );
   }
 
   function toggleSound(index: number) {
     const video = videos.current[index];
+
     if (!video) return;
 
     video.muted = !video.muted;
 
     if (!video.muted) {
       window.dispatchEvent(
-        new CustomEvent("portfolio:sound", { detail: video })
+        new CustomEvent("portfolio:sound", {
+          detail: video,
+        })
       );
     }
 
     setMuted((current) =>
-      current.map((value, i) => (i === index ? video.muted : value))
+      current.map((value, i) =>
+        i === index
+          ? video.muted
+          : value
+      )
     );
   }
 
@@ -198,16 +283,24 @@ export default function ScrollReel({ films }: { films: Project[] }) {
       y: event.clientY,
     };
 
-    activeFilm.current = event.currentTarget;
+    activeFilm.current =
+      event.currentTarget;
+
     activeIndex.current = index;
 
     if (cursor.current) {
-      cursor.current.style.left = `${event.clientX}px`;
-      cursor.current.style.top = `${event.clientY}px`;
+      cursor.current.style.left =
+        `${event.clientX}px`;
+
+      cursor.current.style.top =
+        `${event.clientY}px`;
+
       cursor.current.style.opacity = "1";
-      cursor.current.textContent = videos.current[index]?.paused
-        ? "Play"
-        : "Pause";
+
+      cursor.current.textContent =
+        videos.current[index]?.paused
+          ? "Play"
+          : "Pause";
     }
   }
 
@@ -237,7 +330,10 @@ export default function ScrollReel({ films }: { films: Project[] }) {
 
       <header className="reel-intro">
         <div>
-          <p className="reel-kicker">Selected work</p>
+          <p className="reel-kicker">
+            Selected work
+          </p>
+
           <h2>
             A selection of
             <br />
@@ -245,19 +341,27 @@ export default function ScrollReel({ films }: { films: Project[] }) {
           </h2>
         </div>
 
-        <p>Scroll to explore · Click any film to pause</p>
+        <p>
+          Scroll to explore · Click any film to pause
+        </p>
       </header>
 
       <div className="film-stack">
         {films.map((film, index) => (
           <article
-            className={`film-panel film-panel-${index + 1}`}
-            key={film.number}
+            key={`${film.title}-${index}`}
+            className={`film-panel film-panel-${
+              index + 1
+            }`}
           >
             <div
               className="film-button"
-              onMouseEnter={(event) => moveCursor(index, event)}
-              onMouseMove={(event) => moveCursor(index, event)}
+              onMouseEnter={(event) =>
+                moveCursor(index, event)
+              }
+              onMouseMove={(event) =>
+                moveCursor(index, event)
+              }
               onMouseLeave={leaveCursor}
             >
               <video
@@ -273,48 +377,77 @@ export default function ScrollReel({ films }: { films: Project[] }) {
                 preload="metadata"
                 onError={(event) => {
                   if (
-                    !event.currentTarget.src.endsWith("hero-video.mp4")
+                    !event.currentTarget.src.endsWith(
+                      "hero-video.mp4"
+                    )
                   ) {
-                    event.currentTarget.src = "/videos/hero-video.mp4";
+                    event.currentTarget.src =
+                      "/videos/hero-video.mp4";
                   }
                 }}
-                onClick={() => toggle(index)}
+                onClick={() => {
+                  void toggle(index);
+                }}
               />
 
               <span className="film-shade" />
 
               <span className="film-topline">
                 <i>
-                  {film.number} /{" "}
-                  {String(films.length).padStart(2, "0")}
+                  {String(index + 1).padStart(
+                    2,
+                    "0"
+                  )}{" "}
+                  /{" "}
+                  {String(films.length).padStart(
+                    2,
+                    "0"
+                  )}
                 </i>
               </span>
 
               <span className="film-copy">
-                <strong>{film.title}</strong>
-                <i>{film.discipline}</i>
+                <strong>
+                  {film.title}
+                </strong>
+
+                <i>
+                  {film.discipline}
+                </i>
               </span>
 
               <span
                 className="film-controls"
                 onMouseEnter={leaveCursor}
-                onMouseMove={(event) => event.stopPropagation()}
+                onMouseMove={(event) =>
+                  event.stopPropagation()
+                }
               >
                 <button
                   className="film-control sound-control"
                   type="button"
                   aria-label={
-                    muted[index] ? "Turn sound on" : "Turn sound off"
+                    muted[index]
+                      ? "Turn sound on"
+                      : "Turn sound off"
                   }
-                  onClick={() => toggleSound(index)}
+                  onClick={() =>
+                    toggleSound(index)
+                  }
                 >
                   {muted[index] ? (
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
                       <path d="M4 9v6h4l5 4V5L8 9H4Z" />
                       <path d="m17 9 4 4m0-4-4 4" />
                     </svg>
                   ) : (
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
                       <path d="M4 9v6h4l5 4V5L8 9H4Z" />
                       <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
                     </svg>
@@ -325,16 +458,26 @@ export default function ScrollReel({ films }: { films: Project[] }) {
                   className="film-control"
                   type="button"
                   aria-label={
-                    playing[index] ? "Pause film" : "Play film"
+                    playing[index]
+                      ? "Pause film"
+                      : "Play film"
                   }
-                  onClick={() => toggle(index)}
+                  onClick={() => {
+                    void toggle(index);
+                  }}
                 >
                   {playing[index] ? (
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
                       <path d="M8 6v12M16 6v12" />
                     </svg>
                   ) : (
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
                       <path d="m9 6 9 6-9 6V6Z" />
                     </svg>
                   )}
@@ -343,16 +486,26 @@ export default function ScrollReel({ films }: { films: Project[] }) {
             </div>
 
             <div className="film-copy-mobile">
-              <strong>{film.title}</strong>
-              <i>{film.discipline}</i>
+              <strong>
+                {film.title}
+              </strong>
+
+              <i>
+                {film.discipline}
+              </i>
             </div>
           </article>
         ))}
       </div>
 
       <div className="reel-outro">
-        <span>More work available on request.</span>
-        <a href="#contact">Start a project ↗</a>
+        <span>
+          More work available on request.
+        </span>
+
+        <a href="#contact">
+          Start a project ↗
+        </a>
       </div>
     </section>
   );
