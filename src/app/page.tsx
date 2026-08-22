@@ -1,5 +1,5 @@
 import Header from "@/components/Header";
-import Preloader from "@/components/Preloader";
+// import Preloader from "@/components/Preloader";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollReveals from "@/components/ScrollReveals";
 import AnnouncementBar from "@/components/AnnouncementBar";
@@ -39,7 +39,7 @@ export default async function Home() {
 
   return (
     <main>
-      <Preloader />
+      {/* <Preloader /> */}
 
       <AnnouncementBar
         message={content.announcement}
