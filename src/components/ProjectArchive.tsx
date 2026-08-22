@@ -47,8 +47,14 @@ export default function ProjectArchive({ projects }: { projects: Project[] }) {
   async function handleMediaClick(index: number) {
     const video = videos.current[index];
     if (!video) return;
-    if (video.paused) await video.play();
-    else video.pause();
+    if (video.paused) {
+      video.muted = false;
+      await video.play();
+      window.dispatchEvent(new CustomEvent("portfolio:sound", { detail: video }));
+      setMuted((current) => current.map((value, i) => i === index ? false : value));
+    } else {
+      video.pause();
+    }
   }
 
   async function toggleMobileFullscreen(index: number) {
