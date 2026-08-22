@@ -20,27 +20,37 @@ const clients = [
     height: 44,
   },
   {
-    name: "Dore",
-    logo: "/logos/dore-logo.png",
+    name: "Doré",
+    logo: null,
     width: 90,
     height: 24,
+  },
+  {
+    name: "Christian Provenzano",
+    logo: "/logos/christian.png",
+    width: 150,
+    height: 88,
   },
 ];
 
 export default function ClientStrip() {
   return (
     <section className="client-strip">
-      <p className="client-label">Selected clients</p>
+      <p className="client-label">Helping 20+ brands stand out</p>
 
       <div className="client-grid">
         {clients.map((client) => (
-          <div key={client.name} className="client-logo">
-            <Image
-              src={client.logo}
-              alt={client.name}
-              width={client.width}
-              height={client.height}
-            />
+          <div key={client.name} className={`client-logo client-logo-${client.name.toLowerCase().replaceAll(" ", "-")}`}>
+            {client.logo ? (
+              <Image
+                src={client.logo}
+                alt={client.name}
+                width={client.width}
+                height={client.height}
+              />
+            ) : (
+              <span className="client-wordmark" aria-label={client.name}>DORĒ</span>
+            )}
           </div>
         ))}
       </div>

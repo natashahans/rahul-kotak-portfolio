@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 export default function VideoPlayer() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -21,15 +22,45 @@ export default function VideoPlayer() {
     };
 
     const updatePlayingState = () => setIsPlaying(!video.paused);
+    const updateFullscreenState = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const startAfterLoader = async () => {
+      try {
+        await video.play();
+      } catch {
+        setIsPlaying(false);
+      }
+    };
+    const claimSound = (event: Event) => {
+      const active = (event as CustomEvent<HTMLVideoElement>).detail;
+      if (active !== video) {
+        video.muted = true;
+        setIsMuted(true);
+      }
+    };
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.3 && !video.muted) {
+        video.muted = true;
+        setIsMuted(true);
+      }
+    }, { threshold: [0, 0.3, 0.7] });
 
     video.addEventListener("timeupdate", updateProgress);
     video.addEventListener("play", updatePlayingState);
     video.addEventListener("pause", updatePlayingState);
+    document.addEventListener("fullscreenchange", updateFullscreenState);
+    window.addEventListener("portfolio:ready", startAfterLoader);
+    window.addEventListener("portfolio:sound", claimSound);
+    visibilityObserver.observe(video);
+    if (document.documentElement.dataset.portfolioReady === "true") void startAfterLoader();
 
     return () => {
       video.removeEventListener("timeupdate", updateProgress);
       video.removeEventListener("play", updatePlayingState);
       video.removeEventListener("pause", updatePlayingState);
+      document.removeEventListener("fullscreenchange", updateFullscreenState);
+      window.removeEventListener("portfolio:ready", startAfterLoader);
+      window.removeEventListener("portfolio:sound", claimSound);
+      visibilityObserver.disconnect();
     };
   }, []);
 
@@ -55,6 +86,7 @@ export default function VideoPlayer() {
     if (!video) return;
 
     video.muted = !video.muted;
+    if (!video.muted) window.dispatchEvent(new CustomEvent("portfolio:sound", { detail: video }));
     setIsMuted(video.muted);
   }
 
@@ -74,7 +106,11 @@ export default function VideoPlayer() {
     if (!player) return;
 
     try {
-      await player.requestFullscreen();
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await player.requestFullscreen();
+      }
     } catch {
       console.error("Fullscreen is unavailable.");
     }
@@ -86,18 +122,14 @@ export default function VideoPlayer() {
         ref={videoRef}
         className="hero-video"
         src="/videos/hero-video.mp4"
-        autoPlay
         muted
         loop
         playsInline
         preload="metadata"
+        onClick={togglePlayback}
       />
 
       <div className="video-shade" />
-
-      <p className="video-caption">
-        Every product deserves a world of its own.
-      </p>
 
       <div className="video-controls">
         <button
@@ -152,7 +184,7 @@ export default function VideoPlayer() {
           className="round-control"
           type="button"
           onClick={enterFullscreen}
-          aria-label="Enter fullscreen"
+          aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4" />
