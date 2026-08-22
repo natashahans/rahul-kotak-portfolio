@@ -4404,7 +4404,7 @@ html {
   .hero-title {
     width: 100% !important;
     max-width: none !important;
-    font-size: clamp(29px, 8.6vw, 38px) !important;
+    font-size: clamp(27px, 7.7vw, 34px) !important;
     line-height: .98 !important;
     letter-spacing: -.065em !important;
   }
@@ -4429,7 +4429,7 @@ html {
 
 @media (max-width: 380px) {
   .hero-title {
-    font-size: clamp(27.5px, 8.2vw, 32px) !important;
+    font-size: clamp(26px, 7.5vw, 30px) !important;
   }
 }
 
