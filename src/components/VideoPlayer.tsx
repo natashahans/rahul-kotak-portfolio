@@ -52,22 +52,20 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
     video.addEventListener("timeupdate", updateProgress);
     video.addEventListener("play", updatePlayingState);
     video.addEventListener("pause", updatePlayingState);
-    video.addEventListener("loadeddata", signalHeroReady, { once: true });
-    video.addEventListener("canplay", signalHeroReady, { once: true });
+    video.addEventListener("loadedmetadata", signalHeroReady, { once: true });
     video.addEventListener("error", signalHeroReady, { once: true });
     document.addEventListener("fullscreenchange", updateFullscreenState);
     window.addEventListener("portfolio:ready", startAfterLoader);
     window.addEventListener("portfolio:sound", claimSound);
     visibilityObserver.observe(video);
-    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) signalHeroReady();
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) signalHeroReady();
     if (document.documentElement.dataset.portfolioReady === "true") void startAfterLoader();
 
     return () => {
       video.removeEventListener("timeupdate", updateProgress);
       video.removeEventListener("play", updatePlayingState);
       video.removeEventListener("pause", updatePlayingState);
-      video.removeEventListener("loadeddata", signalHeroReady);
-      video.removeEventListener("canplay", signalHeroReady);
+      video.removeEventListener("loadedmetadata", signalHeroReady);
       video.removeEventListener("error", signalHeroReady);
       document.removeEventListener("fullscreenchange", updateFullscreenState);
       window.removeEventListener("portfolio:ready", startAfterLoader);
@@ -158,7 +156,7 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
         muted
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
         onClick={togglePlayback}
       />
 

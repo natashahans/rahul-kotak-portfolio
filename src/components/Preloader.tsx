@@ -89,9 +89,9 @@ export default function Preloader() {
     const minimumTimer = window.setTimeout(() => {
       minimumElapsed = true;
       revealWhenReady();
-    }, 1100);
-    // Never strand visitors behind the overlay if mobile media loading stalls.
-    const safetyTimer = window.setTimeout(startReveal, 5000);
+    }, 850);
+    // The poster is enough to reveal the page; never wait on mobile video buffering.
+    const safetyTimer = window.setTimeout(startReveal, 1750);
 
     return () => {
       window.removeEventListener("portfolio:hero-ready", handleHeroReady);
