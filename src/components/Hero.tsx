@@ -15,12 +15,15 @@ function splitTitle(title: string) {
 
 export default function Hero({ content }: { content: SiteContent["hero"] }) {
   const mobileTitleLines = splitTitle(content.title);
+  const eyebrow = content.eyebrow.trim().toUpperCase() === "VISUAL ART DIRECTOR & SENIOR AI FILMMAKER · DUBAI"
+    ? "VISUAL ART DIRECTOR & AI FILMMAKER · DUBAI"
+    : content.eyebrow;
   return (
     <section className="hero">
       <div className="hero-inner">
         <div className="hero-copy">
           <p className="hero-eyebrow">
-            {content.eyebrow}
+            {eyebrow}
           </p>
 
           <h1 className="hero-title">
