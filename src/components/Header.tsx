@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 export default function Header() {
@@ -9,13 +8,7 @@ export default function Header() {
         href="/"
         aria-label="Rahul Kotak homepage"
       >
-        <Image
-          src="/logos/rahul-logo.png"
-          alt="Rahul Kotak"
-          width={120}
-          height={32}
-          priority
-        />
+        <span className="site-logo-wordmark">Rahul Kotak</span>
       </Link>
 
       <nav className="site-nav" aria-label="Primary navigation">
