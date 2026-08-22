@@ -6,7 +6,7 @@ import AnnouncementBar from "@/components/AnnouncementBar";
 import Hero from "@/components/Hero";
 import ClientStrip from "@/components/ClientStrip";
 import ScrollReel from "@/components/ScrollReel";
-import ProjectArchive from "@/components/ProjectArchive";
+// import ProjectArchive from "@/components/ProjectArchive";
 import ServicesSection from "@/components/ServicesSection";
 import AboutSection from "@/components/AboutSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
@@ -15,31 +15,63 @@ import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getSiteContent();
-  return { title: seo.title, description: seo.description, alternates: { canonical: seo.domain } };
+
+  return {
+    title: seo.title,
+    description: seo.description,
+    alternates: { canonical: seo.domain },
+  };
 }
 
 export default async function Home() {
   const content = await getSiteContent();
-  const featuredProjects = content.projects.filter((project) => project.featured).slice(0, 4);
+
+  const featuredProjects = content.projects
+    .filter((project) => project.featured)
+    .slice(0, 5);
+
   if (featuredProjects.length >= 3) {
-    [featuredProjects[1], featuredProjects[2]] = [featuredProjects[2], featuredProjects[1]];
+    [featuredProjects[1], featuredProjects[2]] = [
+      featuredProjects[2],
+      featuredProjects[1],
+    ];
   }
+
   return (
     <main>
       <Preloader />
-      <AnnouncementBar message={content.announcement} href={content.hero.primaryUrl} />
+
+      <AnnouncementBar
+        message={content.announcement}
+        href={content.hero.primaryUrl}
+      />
+
       <SmoothScroll />
       <ScrollReveals />
       <Header />
+
       <Hero content={content.hero} />
+
       <ClientStrip clients={content.clients} />
+
       <div className="work-world">
         <ScrollReel films={featuredProjects} />
-        <ProjectArchive projects={content.projects.filter((project) => !project.featured)} />
+
+        {/* 
+        <ProjectArchive
+          projects={content.projects.filter((project) => !project.featured)}
+        />
+        */}
       </div>
+
       <ServicesSection services={content.services} />
+
       <TestimonialsSection testimonials={content.testimonials} />
-      <AboutSection about={content.about} contact={content.contact} />
+
+      <AboutSection
+        about={content.about}
+        contact={content.contact}
+      />
     </main>
   );
 }

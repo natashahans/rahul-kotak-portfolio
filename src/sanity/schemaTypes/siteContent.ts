@@ -26,7 +26,7 @@ export const siteContentType = defineType({
       defineField({ name: "number", title: "Project number", type: "string", description: "The number shown over the film, for example 01." }),
       defineField({ name: "title", title: "Project name", type: "string", validation: (rule) => rule.required() }),
       defineField({ name: "discipline", title: "Category / subtitle", type: "string", description: "The short line shown beside or beneath the project name." }),
-      defineField({ name: "featured", title: "Show in featured films", type: "boolean", description: "Featured films appear in the large scrolling section. Keep exactly four projects featured.", initialValue: false }),
+      defineField({ name: "featured", title: "Show in featured films", type: "boolean", description: "Featured films appear in the large scrolling section. Keep exactly five projects featured.", initialValue: false }),
       defineField({ name: "shape", title: "Card shape", type: "string", description: "Controls the layout in More Commercial Work.", options: { list: ["landscape", "portrait"], layout: "radio" }, initialValue: "landscape" }),
       defineField({ name: "video", title: "Video", type: "file", options: { accept: "video/*" }, validation: (rule) => rule.required() }),
       defineField({ name: "poster", title: "Cover image", type: "image", description: "Displayed before the video starts loading or playing.", options: { hotspot: true } }),
