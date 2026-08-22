@@ -4517,3 +4517,23 @@ html {
   .archive-extra-shell,
   .archive-grid-extra { transition: none; }
 }
+
+/* Touchscreens act on the first tap instead of retaining a synthetic hover. */
+.hero-sound-control {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hero-sound-control:hover {
+    color: #fff !important;
+    background-color: rgb(8 9 8 / 78%) !important;
+    transform: none;
+  }
+
+  .hero-sound-control:active {
+    color: #11120f !important;
+    background-color: #c9fe53 !important;
+    transform: scale(.96);
+  }
+}

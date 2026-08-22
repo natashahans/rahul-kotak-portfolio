@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 export default function VideoPlayer({ src, poster }: { src: string; poster?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const suppressMuteClickUntil = useRef(0);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -101,6 +102,19 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
     setIsMuted(video.muted);
   }
 
+  function handleMutePointerUp(event: React.PointerEvent<HTMLButtonElement>) {
+    if (event.pointerType === "mouse") return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressMuteClickUntil.current = performance.now() + 500;
+    toggleMute();
+  }
+
+  function handleMuteClick() {
+    if (performance.now() < suppressMuteClickUntil.current) return;
+    toggleMute();
+  }
+
   function seekVideo(event: React.ChangeEvent<HTMLInputElement>) {
     const video = videoRef.current;
     const value = Number(event.target.value);
@@ -181,9 +195,10 @@ export default function VideoPlayer({ src, poster }: { src: string; poster?: str
         />
 
         <button
-          className="round-control"
+          className="round-control hero-sound-control"
           type="button"
-          onClick={toggleMute}
+          onPointerUp={handleMutePointerUp}
+          onClick={handleMuteClick}
           aria-label={isMuted ? "Unmute video" : "Mute video"}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
