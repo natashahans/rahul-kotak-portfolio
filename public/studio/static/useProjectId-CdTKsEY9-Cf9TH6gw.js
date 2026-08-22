@@ -1,0 +1,1 @@
+import{u as e}from"./dist-CwnlYMM0.js";function t(){return e().projectId}export{t};

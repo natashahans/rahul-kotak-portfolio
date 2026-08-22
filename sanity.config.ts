@@ -8,7 +8,6 @@ import { schemaTypes } from "./src/sanity/schemaTypes";
 export default defineConfig({
   name: "rahul_portfolio",
   title: "Rahul Kotak Portfolio",
-  basePath: "/studio",
   projectId: projectId || "replace-with-sanity-project-id",
   dataset,
   plugins: [structureTool()],
