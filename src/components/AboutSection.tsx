@@ -34,7 +34,7 @@ export default function AboutSection({ about, contact }: Pick<SiteContent, "abou
           target="_blank"
           rel="noreferrer"
         >
-          Message on Instagram <span aria-hidden="true">↗</span>
+          Start a conversation <span aria-hidden="true">↗</span>
         </a>
         <div className="about-contact" aria-label="Contact Rahul Kotak">
           <a href={`mailto:${contact.email}`} aria-label="Email Rahul Kotak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3V6Zm0 1 9 7 9-7" /></svg></a>
