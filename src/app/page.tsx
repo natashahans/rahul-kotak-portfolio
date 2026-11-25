@@ -1,12 +1,10 @@
 import Header from "@/components/Header";
-// import Preloader from "@/components/Preloader";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollReveals from "@/components/ScrollReveals";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Hero from "@/components/Hero";
 import ClientStrip from "@/components/ClientStrip";
 import ScrollReel from "@/components/ScrollReel";
-// import ProjectArchive from "@/components/ProjectArchive";
 import ServicesSection from "@/components/ServicesSection";
 import AboutSection from "@/components/AboutSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
@@ -65,8 +63,6 @@ export default async function Home() {
 
   return (
     <main>
-      {/* <Preloader /> */}
-
       <AnnouncementBar
         message={content.announcement}
         href={content.hero.primaryUrl}
@@ -82,12 +78,6 @@ export default async function Home() {
 
       <div className="work-world">
         <ScrollReel films={featuredProjects} />
-
-        {/* 
-        <ProjectArchive
-          projects={content.projects.filter((project) => !project.featured)}
-        />
-        */}
       </div>
 
       <ServicesSection services={content.services} />
