@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/content";
 
@@ -10,6 +11,8 @@ export default function ScrollReel({ films }: { films: Project[] }) {
   const pointer = useRef({ x: 0, y: 0 });
   const cursor = useRef<HTMLSpanElement | null>(null);
   const activeIndex = useRef<number | null>(null);
+
+  const [unavailableVideos, setUnavailableVideos] = useState<string[]>([]);
 
   const [playing, setPlaying] = useState<boolean[]>(
     films.map(() => true)
@@ -23,94 +26,7 @@ export default function ScrollReel({ films }: { films: Project[] }) {
     const section = sectionRef.current;
     if (!section) return;
 
-    let frame = 0;
-
-    const smoothstep = (
-      start: number,
-      end: number,
-      value: number
-    ) => {
-      const amount = Math.min(
-        1,
-        Math.max(0, (value - start) / (end - start))
-      );
-
-      return amount * amount * (3 - 2 * amount);
-    };
-
-    const updateTheme = () => {
-      frame = 0;
-
-      const rect = section.getBoundingClientRect();
-      const sectionTop = window.scrollY + rect.top;
-
-      const filmPanels =
-        section.querySelectorAll<HTMLElement>(".film-panel");
-
-      const lastPanel =
-        filmPanels[filmPanels.length - 1];
-
-      const lastTop =
-        sectionTop + (lastPanel?.offsetTop ?? 0);
-
-      const lastHeight =
-        lastPanel?.offsetHeight ?? window.innerHeight;
-
-      const isCompact = window.innerWidth <= 760;
-
-      const fadeStart = isCompact
-        ? sectionTop - window.innerHeight * 0.94
-        : sectionTop - window.innerHeight * 0.38;
-
-      const fadeEnd = isCompact
-        ? sectionTop - window.innerHeight * 0.66
-        : sectionTop - window.innerHeight * 0.04;
-
-      const fadeIn = smoothstep(
-        fadeStart,
-        fadeEnd,
-        window.scrollY
-      );
-
-      const fadeOut =
-        1 -
-        smoothstep(
-          lastTop + lastHeight * 0.2,
-          lastTop + lastHeight * 0.68,
-          window.scrollY
-        );
-
-      const darkness = Math.min(fadeIn, fadeOut);
-
-      const background = Math.round(
-        255 - darkness * 249
-      );
-
-      const foreground = Math.round(
-        23 + darkness * 221
-      );
-
-      section.style.setProperty(
-        "--work-bg",
-        `rgb(${background} ${background} ${background})`
-      );
-
-      section.style.setProperty(
-        "--work-fg",
-        `rgb(${foreground} ${foreground} ${foreground})`
-      );
-
-      section.style.setProperty(
-        "--work-muted",
-        `rgb(${foreground} ${foreground} ${foreground} / 58%)`
-      );
-    };
-
-    const requestUpdate = () => {
-      if (!frame) {
-        frame = requestAnimationFrame(updateTheme);
-      }
-
+    const updateCursor = () => {
       const film = activeFilm.current;
       const label = cursor.current;
 
@@ -127,33 +43,27 @@ export default function ScrollReel({ films }: { films: Project[] }) {
       }
     };
 
-    updateTheme();
-
     window.addEventListener(
       "scroll",
-      requestUpdate,
+      updateCursor,
       { passive: true }
     );
 
     window.addEventListener(
       "resize",
-      requestUpdate
+      updateCursor
     );
 
     return () => {
       window.removeEventListener(
         "scroll",
-        requestUpdate
+        updateCursor
       );
 
       window.removeEventListener(
         "resize",
-        requestUpdate
+        updateCursor
       );
-
-      if (frame) {
-        cancelAnimationFrame(frame);
-      }
     };
   }, []);
 
@@ -335,78 +245,160 @@ export default function ScrollReel({ films }: { films: Project[] }) {
           </p>
 
           <h2>
-            A selection of
-            <br />
-            recent films.
+            A selection of recent films.
           </h2>
         </div>
 
         <p>
-          Scroll to explore · Click any film to pause
+          Scroll to explore · Use the controls to pause
         </p>
       </header>
 
       <div className="film-stack">
-        {films.map((film, index) => (
-          <article
-            key={`${film.title}-${index}`}
-            className={`film-panel film-panel-${
-              index + 1
-            }`}
-          >
-            <div
-              className="film-button"
-              onMouseEnter={(event) =>
-                moveCursor(index, event)
-              }
-              onMouseMove={(event) =>
-                moveCursor(index, event)
-              }
-              onMouseLeave={leaveCursor}
+        {films.map((film, index) => {
+          const playable = Boolean(film.media.url) && !unavailableVideos.includes(film.media.url);
+
+          return (
+            <article
+              key={`${film.title}-${index}`}
+              className={`film-panel film-panel-${
+                index + 1
+              }`}
             >
-              <video
-                ref={(node) => {
-                  videos.current[index] = node;
-                }}
-                src={film.media.url}
-                poster={film.media.poster}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                onError={(event) => {
-                  if (
-                    !event.currentTarget.src.endsWith(
-                      "hero-video.mp4"
-                    )
-                  ) {
-                    event.currentTarget.src =
-                      "/videos/hero-video.mp4";
-                  }
-                }}
-                onClick={() => {
-                  void toggle(index);
-                }}
-              />
+              <div
+                className={playable ? "film-button" : "film-button film-button--poster"}
+                onMouseEnter={playable ? (event) =>
+                  moveCursor(index, event) : undefined
+                }
+                onMouseMove={playable ? (event) =>
+                  moveCursor(index, event) : undefined
+                }
+                onMouseLeave={leaveCursor}
+              >
+                {playable ? (
+                  <video
+                    ref={(node) => {
+                      videos.current[index] = node;
+                    }}
+                    src={film.media.url}
+                    poster={film.media.poster}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    onError={() => {
+                      leaveCursor();
+                      setUnavailableVideos((current) => current.includes(film.media.url)
+                        ? current
+                        : [...current, film.media.url]);
+                    }}
+                    onClick={() => {
+                      void toggle(index);
+                    }}
+                  />
+                ) : film.media.poster && (
+                  <Image src={film.media.poster} alt="" fill sizes="(max-width: 760px) 100vw, 1200px" />
+                )}
 
-              <span className="film-shade" />
+                <span className="film-shade" />
 
-              <span className="film-topline">
-                <i>
-                  {String(index + 1).padStart(
-                    2,
-                    "0"
-                  )}{" "}
-                  /{" "}
-                  {String(films.length).padStart(
-                    2,
-                    "0"
-                  )}
-                </i>
-              </span>
+                <span className="film-topline">
+                  <i>
+                    {String(index + 1).padStart(
+                      2,
+                      "0"
+                    )}{" "}
+                    /{" "}
+                    {String(films.length).padStart(
+                      2,
+                      "0"
+                    )}
+                  </i>
+                </span>
 
-              <span className="film-copy">
+                <span className="film-copy">
+                  <strong>
+                    {film.title}
+                  </strong>
+
+                  <i>
+                    {film.discipline}
+                  </i>
+                </span>
+
+                {playable && (
+                  <span
+                    className="film-controls"
+                    onMouseEnter={leaveCursor}
+                    onMouseMove={(event) =>
+                      event.stopPropagation()
+                    }
+                  >
+                    <button
+                      className="film-control sound-control"
+                      type="button"
+                      aria-label={
+                        muted[index]
+                          ? "Turn sound on"
+                          : "Turn sound off"
+                      }
+                      onClick={() =>
+                        toggleSound(index)
+                      }
+                    >
+                      {muted[index] ? (
+                        <svg
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path d="M4 9v6h4l5 4V5L8 9H4Z" />
+                          <path d="m17 9 4 4m0-4-4 4" />
+                        </svg>
+                      ) : (
+                        <svg
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path d="M4 9v6h4l5 4V5L8 9H4Z" />
+                          <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+                        </svg>
+                      )}
+                    </button>
+
+                    <button
+                      className="film-control"
+                      type="button"
+                      aria-label={
+                        playing[index]
+                          ? "Pause film"
+                          : "Play film"
+                      }
+                      onClick={() => {
+                        void toggle(index);
+                      }}
+                    >
+                      {playing[index] ? (
+                        <svg
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path d="M8 6v12M16 6v12" />
+                        </svg>
+                      ) : (
+                        <svg
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path d="m9 6 9 6-9 6V6Z" />
+                        </svg>
+                      )}
+                    </button>
+                  </span>
+                )}
+              </div>
+
+              <div className="film-copy-mobile">
                 <strong>
                   {film.title}
                 </strong>
@@ -414,88 +406,10 @@ export default function ScrollReel({ films }: { films: Project[] }) {
                 <i>
                   {film.discipline}
                 </i>
-              </span>
-
-              <span
-                className="film-controls"
-                onMouseEnter={leaveCursor}
-                onMouseMove={(event) =>
-                  event.stopPropagation()
-                }
-              >
-                <button
-                  className="film-control sound-control"
-                  type="button"
-                  aria-label={
-                    muted[index]
-                      ? "Turn sound on"
-                      : "Turn sound off"
-                  }
-                  onClick={() =>
-                    toggleSound(index)
-                  }
-                >
-                  {muted[index] ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path d="M4 9v6h4l5 4V5L8 9H4Z" />
-                      <path d="m17 9 4 4m0-4-4 4" />
-                    </svg>
-                  ) : (
-                    <svg
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path d="M4 9v6h4l5 4V5L8 9H4Z" />
-                      <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
-                    </svg>
-                  )}
-                </button>
-
-                <button
-                  className="film-control"
-                  type="button"
-                  aria-label={
-                    playing[index]
-                      ? "Pause film"
-                      : "Play film"
-                  }
-                  onClick={() => {
-                    void toggle(index);
-                  }}
-                >
-                  {playing[index] ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path d="M8 6v12M16 6v12" />
-                    </svg>
-                  ) : (
-                    <svg
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path d="m9 6 9 6-9 6V6Z" />
-                    </svg>
-                  )}
-                </button>
-              </span>
-            </div>
-
-            <div className="film-copy-mobile">
-              <strong>
-                {film.title}
-              </strong>
-
-              <i>
-                {film.discipline}
-              </i>
-            </div>
-          </article>
-        ))}
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       <div className="reel-outro">

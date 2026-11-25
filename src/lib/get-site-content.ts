@@ -42,7 +42,7 @@ export async function getSiteContent(): Promise<SiteContent> {
         media: {
           ...defaultContent.projects[index]?.media,
           ...project.media,
-          url: project.media?.url || defaultContent.projects[index]?.media.url || defaultContent.hero.media.url,
+          url: project.media?.url || (defaultContent.projects[index]?.media.url ?? ""),
         },
       })),
       services: content.services?.length ? content.services : defaultContent.services,

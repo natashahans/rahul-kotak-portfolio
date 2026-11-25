@@ -51,10 +51,25 @@ export default function SmoothScroll() {
       window.history.pushState(null, "", href);
     };
 
+    const showreel = document.querySelector<HTMLDialogElement>(".hero-reel-dialog");
+    const syncShowreelScroll = () => {
+      if (showreel?.open) {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    };
+    const observer = new MutationObserver(syncShowreelScroll);
+    if (showreel) {
+      observer.observe(showreel, { attributes: true, attributeFilter: ["open"] });
+      syncShowreelScroll();
+    }
+
     document.addEventListener("click", handleAnchorClick);
 
     return () => {
       document.removeEventListener("click", handleAnchorClick);
+      observer.disconnect();
       lenis.destroy();
     };
   }, []);

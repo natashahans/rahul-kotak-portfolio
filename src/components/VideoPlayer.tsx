@@ -5,9 +5,13 @@ import { useEffect, useRef, useState } from "react";
 export default function VideoPlayer({
   src,
   poster,
+  onSurfaceClick,
+  startMuted = true,
 }: {
   src: string;
   poster?: string;
+  onSurfaceClick?: () => void;
+  startMuted?: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const suppressMuteClickUntil = useRef(0);
@@ -15,7 +19,7 @@ export default function VideoPlayer({
   // The hero is intended to autoplay, so the initial UI should
   // immediately show the pause icon.
   const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
+  const [isMuted, setIsMuted] = useState(startMuted);
   const [progress, setProgress] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -39,10 +43,6 @@ export default function VideoPlayer({
     };
 
     const startVideo = async () => {
-      // Muted autoplay is allowed by modern browsers.
-      video.muted = true;
-      setIsMuted(true);
-
       try {
         await video.play();
         setIsPlaying(true);
@@ -213,11 +213,11 @@ export default function VideoPlayer({
         src={src}
         poster={poster}
         autoPlay
-        muted
+        muted={startMuted}
         loop
         playsInline
         preload="metadata"
-        onClick={togglePlayback}
+        onClick={onSurfaceClick ?? togglePlayback}
       />
 
       <div className="video-shade" />

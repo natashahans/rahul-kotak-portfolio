@@ -1,23 +1,42 @@
+import Image from "next/image";
 import type { SiteContent } from "@/lib/content";
+
+const serviceStills = new Map([
+  ["product commercials", "/images/services/project-02.jpg"],
+  ["creative direction", "/images/services/project-03.jpg"],
+  ["campaign photos", "/images/services/project-05.jpg"],
+  ["consistent content", "/images/services/project-09.jpg"],
+]);
 
 export default function ServicesSection({ services }: { services: SiteContent["services"] }) {
   return (
-    <section className="services-section" aria-labelledby="services-title">
-      <header className="services-header">
-        <p>Commercial services</p>
-        <h2 id="services-title">Commercial<br />production services.</h2>
-      </header>
-      <div className="services-list">
-        {services.map((service) => (
-          <article className="service-row" key={service.number}>
-            <span>{service.number}</span>
-            <h3>{service.title}</h3>
-            <p>{service.description}</p>
-          </article>
-        ))}
-        <p className="services-scope">
-          One production partner—from concept and art direction to final delivery.
-        </p>
+    <section className="services-section services-section--index" aria-labelledby="services-title">
+      <div className="services-index-inner">
+        <header className="services-header">
+          <p>Commercial services</p>
+          <h2 id="services-title">Commercial production services.</h2>
+        </header>
+        <div className="services-list">
+          {services.map((service) => {
+            const still = serviceStills.get(service.title.trim().toLowerCase());
+
+            return (
+              <article className="service-row" key={service.number}>
+                <span>{service.number}</span>
+                <h3>{service.title}</h3>
+                {still && (
+                  <div className="service-still">
+                    <Image src={still} alt="" fill sizes="(max-width: 760px) 24vw, 112px" />
+                  </div>
+                )}
+                <p>{service.description}</p>
+              </article>
+            );
+          })}
+          <p className="services-scope">
+            One production partner—from concept and art direction to final delivery.
+          </p>
+        </div>
       </div>
     </section>
   );

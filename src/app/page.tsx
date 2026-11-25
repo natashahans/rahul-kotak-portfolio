@@ -1,7 +1,7 @@
+import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollReveals from "@/components/ScrollReveals";
-import AnnouncementBar from "@/components/AnnouncementBar";
 import Hero from "@/components/Hero";
 import ClientStrip from "@/components/ClientStrip";
 import ScrollReel from "@/components/ScrollReel";
@@ -62,32 +62,35 @@ export default async function Home() {
   }
 
   return (
-    <main>
-      <AnnouncementBar
-        message={content.announcement}
-        href={content.hero.primaryUrl}
-      />
+    <>
+      <main id="top">
+        <SmoothScroll />
+        <ScrollReveals />
+        <a className="hero-availability" href={content.hero.primaryUrl}>
+          Available worldwide · Start a project ↗
+        </a>
+        <Header />
 
-      <SmoothScroll />
-      <ScrollReveals />
-      <Header />
+        <Hero content={content.hero} />
 
-      <Hero content={content.hero} />
+        <div className="home-content">
+          <ClientStrip clients={content.clients} />
 
-      <ClientStrip clients={content.clients} />
+          <div className="work-world">
+            <ScrollReel films={featuredProjects} />
+          </div>
 
-      <div className="work-world">
-        <ScrollReel films={featuredProjects} />
-      </div>
+          <ServicesSection services={content.services} />
 
-      <ServicesSection services={content.services} />
+          <TestimonialsSection testimonials={content.testimonials} />
 
-      <TestimonialsSection testimonials={content.testimonials} />
-
-      <AboutSection
-        about={content.about}
-        contact={content.contact}
-      />
-    </main>
+          <AboutSection
+            about={content.about}
+            contact={content.contact}
+          />
+        </div>
+      </main>
+      <Footer />
+    </>
   );
 }
