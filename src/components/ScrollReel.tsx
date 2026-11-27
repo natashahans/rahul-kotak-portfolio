@@ -13,6 +13,9 @@ export default function ScrollReel({ films }: { films: Project[] }) {
   const activeIndex = useRef<number | null>(null);
 
   const [unavailableVideos, setUnavailableVideos] = useState<string[]>([]);
+  const viewer = useRef<HTMLDialogElement>(null);
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+
 
   const [playing, setPlaying] = useState<boolean[]>(
     films.map(() => true)
@@ -184,6 +187,41 @@ export default function ScrollReel({ films }: { films: Project[] }) {
     );
   }
 
+  async function expandFilm(index: number) {
+    const video = videos.current[index] as (HTMLVideoElement & {
+      webkitEnterFullscreen?: () => void;
+    }) | null;
+    if (!video) return;
+
+    function restoreControls() {
+      if (document.fullscreenElement === video || !video) return;
+      video.controls = false;
+      video.removeEventListener("webkitendfullscreen", restoreControls);
+      document.removeEventListener("fullscreenchange", restoreControls);
+    }
+
+    video.controls = true;
+    document.addEventListener("fullscreenchange", restoreControls);
+    video.addEventListener("webkitendfullscreen", restoreControls);
+    function openViewer() {
+      restoreControls();
+      video?.pause();
+      setExpandedIndex(index);
+      viewer.current?.showModal();
+    }
+    try {
+      if (document.fullscreenEnabled && video.requestFullscreen) {
+        await video.requestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      } else {
+        openViewer();
+      }
+    } catch {
+      openViewer();
+    }
+  }
+
   function moveCursor(
     index: number,
     event: React.MouseEvent<HTMLDivElement>
@@ -230,6 +268,22 @@ export default function ScrollReel({ films }: { films: Project[] }) {
       id="work"
       aria-label="Selected work"
     >
+      <dialog ref={viewer} className="film-viewer" aria-label="Expanded film"
+        onClose={() => setExpandedIndex(null)}>
+        <button type="button" aria-label="Close expanded film" onClick={() => viewer.current?.close()}>×</button>
+        {expandedIndex !== null && <video controls autoPlay playsInline
+          src={films[expandedIndex].media.url}
+          muted={muted[expandedIndex]}
+          onLoadedMetadata={event => {
+            event.currentTarget.currentTime = videos.current[expandedIndex]?.currentTime ?? 0;
+          }}
+          onTimeUpdate={event => {
+            const inline = videos.current[expandedIndex];
+            if (inline && Math.abs(inline.currentTime - event.currentTarget.currentTime) > 1)
+              inline.currentTime = event.currentTarget.currentTime;
+          }}
+        />}
+      </dialog>
       <span
         ref={cursor}
         className="global-film-cursor"
@@ -287,6 +341,8 @@ export default function ScrollReel({ films }: { films: Project[] }) {
                     loop
                     playsInline
                     preload="metadata"
+                    onPlay={() => setPlaying(current => current.map((value, i) => i === index || value))}
+                    onPause={() => setPlaying(current => current.map((value, i) => i !== index && value))}
                     onError={() => {
                       leaveCursor();
                       setUnavailableVideos((current) => current.includes(film.media.url)
@@ -294,7 +350,7 @@ export default function ScrollReel({ films }: { films: Project[] }) {
                         : [...current, film.media.url]);
                     }}
                     onClick={() => {
-                      void toggle(index);
+                      if (!videos.current[index]?.controls) void toggle(index);
                     }}
                   />
                 ) : film.media.poster && (
@@ -302,6 +358,16 @@ export default function ScrollReel({ films }: { films: Project[] }) {
                 )}
 
                 <span className="film-shade" />
+
+                {playable && (
+                  <button className="film-expand" type="button"
+                    aria-label={`View ${film.title} fullscreen`}
+                    onClick={() => void expandFilm(index)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+                      <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+                    </svg>
+                  </button>
+                )}
 
                 <span className="film-topline">
                   <i>

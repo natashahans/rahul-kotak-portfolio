@@ -2850,7 +2850,7 @@ video {
   }
 }
 
-/* Selected Work uses a white background throughout. */
+/* The work introduction stays on paper until the first film takes focus. */
 .work-world {
   color: var(--ink);
   background: var(--paper);
@@ -2884,6 +2884,10 @@ video {
 .work-world .reel-outro {
   border-color: color-mix(in srgb, var(--work-fg) 15%, transparent);
 }
+
+
+.work-world .reel-outro a { color: inherit; border-color: currentColor; }
+
 
 .work-world .project-archive {
   color: var(--ink);
@@ -3041,6 +3045,8 @@ video {
   position: static;
   width: auto;
   padding: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   display: flex;
   gap: 20px;
   color: #171717;
@@ -4736,7 +4742,7 @@ html {
 }
 
 .site-header:has(+ .hero--full-bleed) {
-  top: 1.6rem;
+  top: 30px;
 }
 
 .site-header:has(+ .hero--full-bleed) .site-logo img {
@@ -4758,12 +4764,15 @@ html {
   position: absolute;
   inset: 0 0 auto;
   z-index: 201;
-  padding: 0.5rem 1rem;
+  min-height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0.25rem 0.5rem;
   text-align: center;
   background: #c9fe53;
   color: #11120f;
-  font: 0.67rem/1.4 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: clamp(0.75rem, 1vw, 0.875rem)/1.35 var(--font-mono);
+  letter-spacing: 0.025em;
   text-transform: uppercase;
   cursor: pointer;
 }
@@ -5195,34 +5204,25 @@ body:has(.hero-reel-dialog[open]) {
 
   @media (prefers-reduced-motion: no-preference) {
     .services-section--index .service-still {
-      transform: translateX(-14px) scale(0.94);
-      transition: opacity 220ms ease, transform 320ms cubic-bezier(.22, .7, .28, 1);
-    }
-
-    .services-section--index .service-row:hover .service-still {
-      transform: translateX(0) scale(1);
-    }
-
-    .services-section--index .service-row:hover .service-still img {
-      animation: service-still-rock 2.8s ease-in-out infinite;
+      transition: opacity 220ms ease;
     }
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .services-section--index .service-still {
+    animation: service-still-sway 5s ease-in-out infinite alternate;
+    animation-timeline: auto;
+  }
+}
 
-@keyframes service-still-rock {
-  0%, 100% { transform: scale(1.12) translate(0, 0) rotate(0); }
-  25% { transform: scale(1.12) translate(3%, -2%) rotate(3deg); }
-  75% { transform: scale(1.12) translate(-3%, 2%) rotate(-3deg); }
+@keyframes service-still-sway {
+  from { rotate: -1.5deg; }
+  to { rotate: 1.5deg; }
 }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .services-section--index {
-      animation: services-color-enter linear both;
-      animation-timeline: view(block);
-      animation-range: entry 30% entry 80%;
-    }
 
     .services-section--index :is(.services-header > p, .services-scope, .service-row > span),
     .home-content .services-section--index .service-row p {
@@ -5310,13 +5310,64 @@ body:has(.hero-reel-dialog[open]) {
   object-fit: cover;
 }
 
+.film-expand { display: none; }
+.film-viewer[open] {
+  position: fixed; inset: 0; margin: 0; width: 100%; height: 100%;
+  max-width: none; max-height: none; padding: 0; border: 0; background: black;
+}
+.film-viewer video { width: 100%; height: 100%; object-fit: contain; }
+.film-viewer button {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px;
+  z-index: 1; width: 44px; height: 44px; border-radius: 50%;
+  background: #222; color: white; font-size: 24px;
+}
+.film-button video:fullscreen { object-fit: contain !important; background: black; }
+
+@media (max-width: 760px), (hover: none), (pointer: coarse) {
+  .hero-reel-trigger { display: none; }
+  .film-expand {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
+    z-index: 5;
+    width: 44px;
+    height: 44px;
+    color: white;
+    background: transparent;
+    border: 0;
+  }
+  .film-expand svg {
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+    background: rgb(0 0 0 / 65%);
+    border: 1px solid rgb(255 255 255 / 45%);
+    border-radius: 50%;
+  }
+}
+
 @media (max-width: 760px) {
   .home-content .client-strip {
-    padding-bottom: 44px;
+    padding-bottom: 24px;
+  }
+
+  html {
+    scrollbar-gutter: auto;
+  }
+
+
+  .site-header .site-nav,
+  .site-header .site-nav .nav-link {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: transparent;
+    box-shadow: none;
   }
 
   .work-world .reel-intro {
-    padding-top: 56px;
+    padding-top: 36px;
     padding-bottom: 34px;
   }
 }
