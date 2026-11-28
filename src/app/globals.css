@@ -5046,7 +5046,7 @@ body:has(.hero-reel-dialog[open]) {
 }
 
 .home-content .testimonial-grid blockquote > p {
-  font: 400 clamp(1rem, 1.2vw, 1.125rem)/1.5 var(--font-mono);
+  font: 400 clamp(1rem, 1.2vw, 1.125rem)/1.5 var(--font-sans);
 }
 
 .services-section--index {
@@ -5439,7 +5439,7 @@ body:has(.hero-reel-dialog[open]) {
 .reel-masthead nav { display: flex; gap: clamp(24px, 3.4vw, 70px); }
 .reel-masthead nav a, .masthead-contact {
   display: inline-flex; align-items: center; min-height: 44px;
-  font: 500 .8rem/1.2 var(--font-sans); letter-spacing: .075em; text-transform: uppercase;
+  font: 500 .8rem/1.2 var(--font-mono); letter-spacing: .075em; text-transform: uppercase;
 }
 .sliding-nav { position: relative; isolation: isolate; }
 .sliding-nav::before {
@@ -5551,39 +5551,44 @@ body:has(.masthead-menu[open]) {
 }
 
 @media (max-width: 760px), (pointer: coarse) {
-  html, body { background-color: #0b0b0d; overscroll-behavior-y: none; }
+  html, body { background-color: var(--mobile-browser-color, #0b0b0d); overscroll-behavior-y: none; }
+  .hero--editorial .hero-inner { min-height: 100dvh; }
 }
 
 .portfolio-main { position: relative; }
 .hero--editorial .hero-title {
-  font: 400 28px/1.04 var(--font-mono) !important;
+  font: 400 28px/1.04 var(--font-sans) !important;
   letter-spacing: -.025em !important;
   text-transform: uppercase;
 }
 .hero--editorial .hero-description {
-  font: 400 14px/1.6 var(--font-mono);
+  font: 400 14px/1.6 var(--font-sans);
 }
 .home-content :is(.reel-intro, .services-header, .testimonial-section, .about-intro) h2,
 .home-content .service-row h3 {
-  font: 400 24px/1.12 var(--font-mono);
+  font: 400 24px/1.12 var(--font-sans);
   letter-spacing: normal;
   text-transform: uppercase;
 }
 .home-content :is(.about-details > p, .service-row p, .services-scope) {
-  font: 400 12px/1.6 var(--font-mono);
+  font: 400 12px/1.6 var(--font-sans);
 }
 .home-content :is(.film-copy, .film-copy-mobile) strong {
-  font: 400 18px/1 var(--font-mono);
+  font: 400 18px/1 var(--font-sans);
   text-transform: uppercase;
 }
-.reel-masthead .masthead-contact, .masthead-menu nav a {
+.reel-masthead .masthead-contact {
   font-family: var(--font-sans);
+  text-transform: uppercase;
+}
+.masthead-menu nav a {
+  font-family: var(--font-mono);
   text-transform: uppercase;
 }
 @media (max-width: 760px) {
   .hero--editorial .hero-title {
     font-size: min(29px, 6.05cqi) !important;
-    max-width: 26ch !important;
+    max-width: 100% !important;
   }
 }
 @media (min-width: 768px) {
