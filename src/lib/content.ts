@@ -20,7 +20,30 @@ export type Testimonial = {
   placeholder?: boolean;
 };
 
+export const defaultPageCopy = {
+  "clientsHeading": "Helping 20+ brands stand out",
+  "workLabel": "Selected work",
+  "workHeading": "A selection of recent films.",
+  "workHint": "Scroll to explore · Use the controls to pause",
+  "servicesLabel": "Commercial services",
+  "servicesHeading": "Commercial production services.",
+  "servicesNote": "One production partner—from concept and art direction to final delivery.",
+  "testimonialsLabel": "Client perspective",
+  "testimonialsHeading": "Trusted to carry the idea through.",
+  "portraitCaption": "Rahul Kotak · Visual artist",
+  "instagramButton": "Message on Instagram",
+  "backToTop": "Back to top",
+  "portfolioNav": "Portfolio",
+  "servicesNav": "Services",
+  "testimonialsNav": "Testimonials",
+  "aboutNav": "About"
+};
+
+export type PageCopy = typeof defaultPageCopy;
+
 export type SiteContent = {
+  copy: PageCopy;
+  wordmark: string;
   announcement: string;
   hero: {
     eyebrow: string;
@@ -28,12 +51,11 @@ export type SiteContent = {
     description: string;
     primaryLabel: string;
     primaryUrl: string;
-    secondaryLabel: string;
     media: MediaAsset;
   };
   clients: Array<{ name: string; logo?: string }>;
   projects: Project[];
-  services: Array<{ number: string; title: string; description: string }>;
+  services: Array<{ number: string; title: string; description: string; still?: string }>;
   testimonials: Testimonial[];
   about: {
     kicker: string;
@@ -70,14 +92,15 @@ const project = (
 });
 
 export const defaultContent: SiteContent = {
+  copy: defaultPageCopy,
+  wordmark: "/logos/rahul-logo.png",
   announcement: "Dubai · Available worldwide",
   hero: {
     eyebrow: "VISUAL ART DIRECTOR & SENIOR AI FILMMAKER · DUBAI",
     title: "Cinematic product films for brands that move fast.",
     description: "Product commercials and campaigns for brands and agencies. Built at AI speed, at a fraction of traditional cost.",
-    primaryLabel: "Start a project",
+    primaryLabel: "Get in touch",
     primaryUrl: "#contact",
-    secondaryLabel: "View work →",
     media: { url: "/videos/hero-video.mp4", poster: "/images/posters/hero-video.jpg" },
   },
   clients: [

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -41,6 +41,8 @@ const structuredData = {
     "Visual art direction",
   ],
 };
+
+export const viewport: Viewport = { themeColor: "#0b0b0d" };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://rahulkotak.com"),

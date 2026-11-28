@@ -2,11 +2,11 @@ import { defaultContent, type SiteContent } from "./content";
 import { sanityClient } from "@/sanity/client";
 
 const query = `*[_type == "siteContent"][0]{
-  announcement,
-  hero{eyebrow,title,description,primaryLabel,primaryUrl,secondaryLabel,"media":{"url":video.asset->url,"poster":poster.asset->url}},
+  copy, announcement, "wordmark":wordmark.asset->url,
+  hero{eyebrow,title,description,primaryLabel,primaryUrl,"media":{"url":video.asset->url,"poster":poster.asset->url}},
   clients[]{name,"logo":logo.asset->url},
   projects[]{number,title,discipline,featured,shape,"media":{"url":video.asset->url,"poster":poster.asset->url}},
-  services[]{number,title,description},
+  services[]{number,title,description,"still":still.asset->url},
   testimonials[]{quote,name,role,company},
   about{kicker,title,lead,body,"portrait":portrait.asset->url,availability},
   contact{email,instagram,linkedin}, seo{title,description,domain}
@@ -15,43 +15,34 @@ const query = `*[_type == "siteContent"][0]{
 export async function getSiteContent(): Promise<SiteContent> {
   if (!sanityClient) return defaultContent;
   try {
-    const content = await sanityClient.fetch<SiteContent | null>(query, {}, { next: { revalidate: 60 } });
-    if (!content?.projects?.length) return defaultContent;
+    const content = await sanityClient.fetch<SiteContent | null>(query, {}, { cache: "no-store" });
+    if (!content) return defaultContent;
     return {
       ...defaultContent,
       ...content,
-      announcement: content.announcement || defaultContent.announcement,
+      copy: { ...defaultContent.copy, ...content.copy },
+      wordmark: content.wordmark || defaultContent.wordmark,
+      announcement: content.announcement ?? defaultContent.announcement,
       hero: {
         ...defaultContent.hero,
         ...content.hero,
+        primaryLabel: content.hero?.primaryLabel ?? defaultContent.hero.primaryLabel,
+        primaryUrl: content.hero?.primaryUrl ?? defaultContent.hero.primaryUrl,
         media: {
           ...defaultContent.hero.media,
           ...content.hero?.media,
           url: content.hero?.media?.url || defaultContent.hero.media.url,
         },
       },
-      clients: content.clients?.length ? content.clients.map((client, index) => ({
-        ...defaultContent.clients[index],
-        ...client,
-        name: client.name || defaultContent.clients[index]?.name || "Client",
-        logo: client.logo || defaultContent.clients[index]?.logo,
-      })) : defaultContent.clients,
-      projects: content.projects.map((project, index) => ({
-        ...defaultContent.projects[index],
-        ...project,
-        media: {
-          ...defaultContent.projects[index]?.media,
-          ...project.media,
-          url: project.media?.url || (defaultContent.projects[index]?.media.url ?? ""),
-        },
-      })),
-      services: content.services?.length ? content.services : defaultContent.services,
-      testimonials: content.testimonials?.length ? content.testimonials : defaultContent.testimonials,
+      clients: content.clients ?? defaultContent.clients,
+      projects: content.projects ?? defaultContent.projects,
+      services: content.services ?? defaultContent.services,
+      testimonials: content.testimonials ?? defaultContent.testimonials,
       about: {
         ...defaultContent.about,
         ...content.about,
         portrait: content.about?.portrait || defaultContent.about.portrait,
-        availability: content.about?.availability?.length ? content.about.availability : defaultContent.about.availability,
+        availability: content.about?.availability ?? defaultContent.about.availability,
       },
       contact: {
         ...defaultContent.contact,

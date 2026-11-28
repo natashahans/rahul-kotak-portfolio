@@ -1,22 +1,22 @@
 "use client";
 
+import type { PageCopy } from "@/lib/content";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-const sections = [
-  ["Portfolio", "#work"], ["Services", "#services-title"],
-  ["Testimonials", "#testimonial-title"], ["About", "#contact"],
-];
-
-function Wordmark() {
-  return <Image src="/logos/rahul-logo.png" alt="Rahul Kotak" width={120} height={32} priority />;
+function Wordmark({ wordmark }: { wordmark: string }) {
+  return <Image src={wordmark} alt="Rahul Kotak" width={120} height={32} priority />;
 }
 
 function MenuIcon() {
   return <span className="menu-glyph" aria-hidden="true"><i /><i /><i /></span>;
 }
 
-export default function Header({ contactUrl }: { contactUrl: string }) {
+export default function Header({ contactLabel, contactUrl, copy, wordmark }: { wordmark: string; contactLabel: string; contactUrl: string; copy: PageCopy }) {
+  const sections = [
+    [copy.portfolioNav, "#work"], [copy.servicesNav, "#services-title"],
+    [copy.testimonialsNav, "#testimonial-title"], [copy.aboutNav, "#contact"],
+  ];
   const menu = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -29,11 +29,11 @@ export default function Header({ contactUrl }: { contactUrl: string }) {
 
   return (
     <header className="reel-masthead">
-      <a className="reel-logo" href="/" aria-label="Rahul Kotak homepage"><Wordmark /></a>
+      <a className="reel-logo" href="/" aria-label="Rahul Kotak homepage"><Wordmark wordmark={wordmark} /></a>
       <nav aria-label="Primary navigation">
         {sections.map(([label, url]) => <a key={url} href={url}>{label}</a>)}
       </nav>
-      <a className="masthead-contact" href={contactUrl}>Get in touch <b aria-hidden="true">›</b></a>
+      <a className="masthead-contact" href={contactUrl}>{contactLabel} <b aria-hidden="true">›</b></a>
       <button className="masthead-toggle" aria-label="Open menu" {...{ commandfor: "portfolio-menu", command: "show-modal" }} aria-controls="portfolio-menu" aria-expanded={open}
         onClick={() => { menu.current?.showModal(); setOpen(true); }}>
         <MenuIcon />
@@ -43,7 +43,7 @@ export default function Header({ contactUrl }: { contactUrl: string }) {
           <button aria-label="Close menu" {...{ commandfor: "portfolio-menu", command: "close" }} onClick={() => menu.current?.close()}><MenuIcon /></button>
         </div>
         <nav aria-label="Mobile navigation">
-          {[...sections, ["Get in touch", contactUrl]].map(([label, url]) =>
+          {[...sections, [contactLabel, contactUrl]].map(([label, url]) =>
             <a key={label} href={url} onClick={() => menu.current?.close()}>{label}</a>)}
         </nav>
       </dialog>

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { SiteContent } from "@/lib/content";
 
-export default function AboutSection({ about, contact }: Pick<SiteContent, "about" | "contact">) {
+export default function AboutSection({ about, contact, copy }: Pick<SiteContent, "about" | "contact" | "copy">) {
   return (
     <section className="about-section" id="contact">
       <div className="about-intro">
@@ -15,7 +15,7 @@ export default function AboutSection({ about, contact }: Pick<SiteContent, "abou
             height={1500}
             sizes="(max-width: 760px) 100vw, 38vw"
           />
-          <figcaption>Rahul Kotak · Visual artist</figcaption>
+          <figcaption>{copy.portraitCaption}</figcaption>
         </figure>
       </div>
       <div className="about-details">
@@ -34,7 +34,7 @@ export default function AboutSection({ about, contact }: Pick<SiteContent, "abou
           target="_blank"
           rel="noreferrer"
         >
-          Message on Instagram <span aria-hidden="true">↗</span>
+          {copy.instagramButton} <span aria-hidden="true">↗</span>
         </a>
         <div className="about-contact" aria-label="Contact Rahul Kotak">
           <a href={`mailto:${contact.email}`} aria-label="Email Rahul Kotak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3V6Zm0 1 9 7 9-7" /></svg></a>

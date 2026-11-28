@@ -1,0 +1,1 @@
+import{a as e}from"./sanity-BT9kS1cX.js";export{e as default};

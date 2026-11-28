@@ -1,4 +1,5 @@
 import Footer from "@/components/Footer";
+import AnnouncementBar from "@/components/AnnouncementBar";
 import Header from "@/components/Header";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollReveals from "@/components/ScrollReveals";
@@ -54,40 +55,34 @@ export default async function Home() {
     .filter((project) => project.featured)
     .slice(0, 5);
 
-  if (featuredProjects.length >= 3) {
-    [featuredProjects[1], featuredProjects[2]] = [
-      featuredProjects[2],
-      featuredProjects[1],
-    ];
-  }
-
   return (
     <>
       <main id="top">
         <SmoothScroll />
         <ScrollReveals />
-        <Header contactUrl={content.hero.primaryUrl} />
+        <Header wordmark={content.wordmark} copy={content.copy} contactLabel={content.hero.primaryLabel} contactUrl={content.hero.primaryUrl} />
 
         <Hero content={content.hero} />
 
         <div className="home-content">
-          <ClientStrip clients={content.clients} />
+          {content.announcement && <AnnouncementBar message={content.announcement} href={content.hero.primaryUrl} />}
+          <ClientStrip copy={content.copy} clients={content.clients} />
 
           <div className="work-world">
-            <ScrollReel films={featuredProjects} />
+            <ScrollReel copy={content.copy} films={featuredProjects} />
           </div>
 
-          <ServicesSection services={content.services} />
+          <ServicesSection copy={content.copy} services={content.services} />
 
-          <TestimonialsSection testimonials={content.testimonials} />
+          <TestimonialsSection copy={content.copy} testimonials={content.testimonials} />
 
-          <AboutSection
+          <AboutSection copy={content.copy}
             about={content.about}
             contact={content.contact}
           />
         </div>
       </main>
-      <Footer />
+      <Footer wordmark={content.wordmark} copy={content.copy} />
     </>
   );
 }

@@ -1,15 +1,31 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function HeroShowreel({ src, poster }: { src: string; poster?: string }) {
   const background = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
 
+  useEffect(() => {
+    function claimSound(event: Event) {
+      const active = event.target;
+      if (!(active instanceof HTMLVideoElement) || active.paused || active.muted || !active.volume) return;
+      document.querySelectorAll("video").forEach(video => {
+        if (video !== active && !video.muted) video.muted = true;
+      });
+    }
+    document.addEventListener("playing", claimSound, true);
+    document.addEventListener("volumechange", claimSound, true);
+    return () => {
+      document.removeEventListener("playing", claimSound, true);
+      document.removeEventListener("volumechange", claimSound, true);
+    };
+  }, []);
+
   return (
     <>
       <video ref={background} className="hero-background" poster={poster} autoPlay muted={muted} loop playsInline
-        disablePictureInPicture aria-hidden="true">
+        onVolumeChange={event => setMuted(event.currentTarget.muted)} disablePictureInPicture aria-hidden="true">
         {src === "/videos/hero-video.mp4" && (
           <source media="(max-width: 760px), (pointer: coarse)" src="/videos/hero-mobile.mp4" type="video/mp4" />
         )}

@@ -1,3 +1,4 @@
+import type { PageCopy } from "@/lib/content";
 import Image from "next/image";
 import type { SiteContent } from "@/lib/content";
 
@@ -8,17 +9,17 @@ const serviceStills = new Map([
   ["consistent content", "/images/services/project-09.jpg"],
 ]);
 
-export default function ServicesSection({ services }: { services: SiteContent["services"] }) {
+export default function ServicesSection({ services, copy }: { services: SiteContent["services"]; copy: PageCopy }) {
   return (
     <section className="services-section services-section--index" aria-labelledby="services-title">
       <div className="services-index-inner">
         <header className="services-header">
-          <p>Commercial services</p>
-          <h2 id="services-title">Commercial production services.</h2>
+          <p>{copy.servicesLabel}</p>
+          <h2 id="services-title">{copy.servicesHeading}</h2>
         </header>
         <div className="services-list">
           {services.map((service) => {
-            const still = serviceStills.get(service.title.trim().toLowerCase());
+            const still = service.still || serviceStills.get((service.title ?? "").trim().toLowerCase());
 
             return (
               <article className="service-row" key={service.number}>
@@ -34,7 +35,7 @@ export default function ServicesSection({ services }: { services: SiteContent["s
             );
           })}
           <p className="services-scope">
-            One production partner—from concept and art direction to final delivery.
+            {copy.servicesNote}
           </p>
         </div>
       </div>

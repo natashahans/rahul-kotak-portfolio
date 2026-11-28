@@ -1,10 +1,11 @@
 "use client";
 
+import type { PageCopy } from "@/lib/content";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/content";
 
-export default function ScrollReel({ films }: { films: Project[] }) {
+export default function ScrollReel({ films, copy }: { films: Project[]; copy: PageCopy }) {
   const sectionRef = useRef<HTMLElement>(null);
   const videos = useRef<Array<HTMLVideoElement | null>>([]);
   const activeFilm = useRef<HTMLDivElement | null>(null);
@@ -270,14 +271,14 @@ export default function ScrollReel({ films }: { films: Project[] }) {
       ref={sectionRef}
       className="scroll-reel"
       id="work"
-      aria-label="Selected work"
+      aria-label="{copy.workLabel}"
     >
       <dialog ref={viewer} className="film-viewer" aria-label="Expanded film"
         onClose={() => setExpandedIndex(null)}>
         <button type="button" aria-label="Close expanded film" onClick={() => viewer.current?.close()}>×</button>
         {expandedIndex !== null && <video controls autoPlay playsInline
           src={films[expandedIndex].media.url}
-          muted={muted[expandedIndex]}
+          onLoadedData={event => { event.currentTarget.muted = videos.current[expandedIndex]?.muted ?? true; }}
           onLoadedMetadata={event => {
             event.currentTarget.currentTime = videos.current[expandedIndex]?.currentTime ?? 0;
           }}
@@ -299,16 +300,16 @@ export default function ScrollReel({ films }: { films: Project[] }) {
       <header className="reel-intro">
         <div>
           <p className="reel-kicker">
-            Selected work
+            {copy.workLabel}
           </p>
 
           <h2>
-            A selection of recent films.
+            {copy.workHeading}
           </h2>
         </div>
 
         <p>
-          Scroll to explore · Use the controls to pause
+          {copy.workHint}
         </p>
       </header>
 
@@ -341,6 +342,10 @@ export default function ScrollReel({ films }: { films: Project[] }) {
                     data-src={film.media.url}
                     poster={film.media.poster}
                     autoPlay
+                    onVolumeChange={event => {
+                      const value = event.currentTarget.muted;
+                      setMuted(current => current.map((previous, i) => i === index ? value : previous));
+                    }}
                     muted
                     loop
                     playsInline
@@ -375,7 +380,7 @@ export default function ScrollReel({ films }: { films: Project[] }) {
 
                 <span className="film-topline">
                   <i>
-                    {String(index + 1).padStart(
+                    {film.number || String(index + 1).padStart(
                       2,
                       "0"
                     )}{" "}

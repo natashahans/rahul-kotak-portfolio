@@ -1,10 +1,11 @@
+import type { PageCopy } from "@/lib/content";
 import Image from "next/image";
 import type { SiteContent } from "@/lib/content";
 
-export default function ClientStrip({ clients }: { clients: SiteContent["clients"] }) {
+export default function ClientStrip({ clients, copy }: { clients: SiteContent["clients"]; copy: PageCopy }) {
   return (
     <section className="client-strip">
-      <p className="client-label">Helping 20+ brands stand out</p>
+      <p className="client-label">{copy.clientsHeading}</p>
 
       <div className="client-grid">
         {clients.map((client) => (

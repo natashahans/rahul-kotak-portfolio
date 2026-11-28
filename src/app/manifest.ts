@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Cinematic product commercials, brand films and CGI campaigns for brands worldwide.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#c9fe53",
+    background_color: "#0b0b0d",
+    theme_color: "#0b0b0d",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }
