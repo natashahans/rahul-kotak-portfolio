@@ -8,6 +8,10 @@ const filmPosters: Record<string, string> = {
   "a116945feb7f68e7b93e1862579fad67eb80f391.mp4": "/images/posters/if-only-collection.jpg",
 };
 
+function heroCover(url: string | undefined, width: number) {
+  return url ? url + "?w=" + width + "&fit=max&auto=format&q=78" : undefined;
+}
+
 const query = `*[_type == "siteContent"][0]{
   copy, announcement, "wordmark":wordmark.asset->url,
   hero{eyebrow,title,description,primaryLabel,primaryUrl,"media":{"mobileUrl":mobileVideo.asset->url,"url":video.asset->url,"poster":poster.asset->url,"mobilePoster":mobilePoster.asset->url}},
@@ -38,8 +42,8 @@ export async function getSiteContent(): Promise<SiteContent> {
         media: {
           ...defaultContent.hero.media,
           ...content.hero?.media,
-          poster: content.hero?.media?.poster || defaultContent.hero.media.poster,
-          mobilePoster: content.hero?.media?.mobilePoster || defaultContent.hero.media.mobilePoster,
+          poster: heroCover(content.hero?.media?.poster, 1920) || defaultContent.hero.media.poster,
+          mobilePoster: heroCover(content.hero?.media?.mobilePoster, 900) || defaultContent.hero.media.mobilePoster,
           url: content.hero?.media?.url || defaultContent.hero.media.url,
         },
       },

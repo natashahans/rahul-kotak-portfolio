@@ -30,22 +30,25 @@ export default function HeroShowreel({ src, mobileSrc, poster, mobilePoster }: {
 
   const portraitVideo = mobileSrc || (src === "/videos/hero-video.mp4" ? "/videos/hero-mobile.mp4" : undefined);
   useEffect(() => {
-    if (!portraitVideo) return;
+    const video = background.current;
+    if (!video) return;
     const screen = window.matchMedia(portraitScreen);
-    const refresh = () => background.current?.load();
-    screen.addEventListener("change", refresh);
-    return () => screen.removeEventListener("change", refresh);
-  }, [portraitVideo]);
+    const selectVideo = () => {
+      const url = screen.matches && portraitVideo ? portraitVideo : src;
+      if (video.getAttribute("src") !== url) {
+        setPlaying(false);
+        video.src = url;
+      }
+    };
+    selectVideo();
+    screen.addEventListener("change", selectVideo);
+    return () => screen.removeEventListener("change", selectVideo);
+  }, [src, portraitVideo]);
 
   return (
     <>
       <video ref={background} className="hero-background" onLoadStart={() => setPlaying(false)} onPlaying={() => setPlaying(true)} onError={() => setPlaying(false)} autoPlay muted={muted} loop playsInline
-        onVolumeChange={event => setMuted(event.currentTarget.muted)} disablePictureInPicture aria-hidden="true">
-        {portraitVideo && (
-          <source media={portraitScreen} src={portraitVideo} />
-        )}
-        <source src={src} />
-      </video>
+        onVolumeChange={event => setMuted(event.currentTarget.muted)} disablePictureInPicture aria-hidden="true" />
       {!playing && <picture className="hero-loading-cover" aria-hidden="true">
         <source media={portraitScreen} srcSet={mobilePoster} />
         <img src={poster} alt="" fetchPriority="high" />
