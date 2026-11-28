@@ -271,7 +271,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
       ref={sectionRef}
       className="scroll-reel"
       id="work"
-      aria-label={copy.workLabel}
+      aria-labelledby="films-heading"
     >
       <dialog ref={viewer} className="film-viewer" aria-label="Expanded film"
         onClose={() => setExpandedIndex(null)}>
@@ -300,11 +300,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
 
       <header className="reel-intro">
         <div>
-          <p className="reel-kicker">
-            {copy.workLabel}
-          </p>
-
-          <h2>
+          <h2 id="films-heading">
             {copy.workHeading}
           </h2>
         </div>
@@ -381,7 +377,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
 
                 <span className="film-topline">
                   <i>
-                    {film.number || String(index + 1).padStart(
+                    {String(index + 1).padStart(
                       2,
                       "0"
                     )}{" "}

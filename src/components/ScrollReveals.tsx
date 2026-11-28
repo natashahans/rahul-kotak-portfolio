@@ -6,7 +6,7 @@ import {ScrollTrigger} from "gsap/ScrollTrigger";
 
 const revealGroups = [
   {selector: ".client-strip", items: ".client-label, .client-logo", stagger: 0.07},
-  {selector: ".reel-intro", items: ".reel-kicker, h2, .reel-intro > p", stagger: 0.09},
+  {selector: ".reel-intro", items: "h2, .reel-intro > p", stagger: 0.09},
   {selector: ".archive-header", items: ".archive-header > *", stagger: 0.1},
   {selector: ".project-archive > .archive-grid", items: ".archive-card", stagger: 0.1},
   {selector: ".services-header", items: ".services-header > *", stagger: 0.1},

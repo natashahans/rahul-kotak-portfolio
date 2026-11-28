@@ -2770,6 +2770,17 @@ video {
   background: rgb(255 255 255 / 8%);
 }
 
+.scroll-reel {
+  --film-frame-width: 1320px;
+}
+
+@media (min-width: 761px) {
+  .work-world .reel-intro {
+    width: min(var(--film-frame-width), calc(100% - 48px));
+    padding-inline: 0;
+  }
+}
+
 /* Every media frame follows its source ratio, so nothing is letterboxed or cropped. */
 .film-panel {
   height: auto;
@@ -2778,7 +2789,7 @@ video {
 }
 
 .film-button {
-  width: min(1320px, 100%);
+  width: min(var(--film-frame-width, 1320px), 100%);
   height: auto;
   aspect-ratio: 16 / 9;
   margin-right: auto;

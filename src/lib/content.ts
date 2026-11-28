@@ -22,11 +22,10 @@ export type Testimonial = {
 
 export const defaultPageCopy = {
   "clientsHeading": "Helping 20+ brands stand out",
-  "workLabel": "Selected work",
-  "workHeading": "A selection of recent films.",
+  "workHeading": "Selected films",
   "workOutro": "More work available on request.",
   "workContactLabel": "Start a project ↗",
-  "workHint": "Scroll to explore · Use the controls to pause",
+  "workHint": "Fragrance campaigns and product films.",
   "servicesLabel": "Commercial services",
   "servicesHeading": "Commercial production services.",
   "servicesNote": "One production partner—from concept and art direction to final delivery.",
