@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function HeroShowreel({ src, poster, mobilePoster }: { src: string; poster?: string; mobilePoster?: string }) {
+const portraitScreen = "(max-width: 760px) and (orientation: portrait), (pointer: coarse) and (orientation: portrait)";
+
+export default function HeroShowreel({ src, mobileSrc, poster, mobilePoster }: { src: string; mobileSrc?: string; poster?: string; mobilePoster?: string }) {
   const background = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
 
@@ -26,17 +28,26 @@ export default function HeroShowreel({ src, poster, mobilePoster }: { src: strin
     };
   }, []);
 
+  const portraitVideo = mobileSrc || (src === "/videos/hero-video.mp4" ? "/videos/hero-mobile.mp4" : undefined);
+  useEffect(() => {
+    if (!portraitVideo) return;
+    const screen = window.matchMedia(portraitScreen);
+    const refresh = () => background.current?.load();
+    screen.addEventListener("change", refresh);
+    return () => screen.removeEventListener("change", refresh);
+  }, [portraitVideo]);
+
   return (
     <>
-      <video ref={background} className="hero-background" onPlaying={() => setPlaying(true)} onError={() => setPlaying(false)} autoPlay muted={muted} loop playsInline
+      <video ref={background} className="hero-background" onLoadStart={() => setPlaying(false)} onPlaying={() => setPlaying(true)} onError={() => setPlaying(false)} autoPlay muted={muted} loop playsInline
         onVolumeChange={event => setMuted(event.currentTarget.muted)} disablePictureInPicture aria-hidden="true">
-        {src === "/videos/hero-video.mp4" && (
-          <source media="(max-width: 760px), (pointer: coarse)" src="/videos/hero-mobile.mp4" type="video/mp4" />
+        {portraitVideo && (
+          <source media={portraitScreen} src={portraitVideo} />
         )}
         <source src={src} />
       </video>
       {!playing && <picture className="hero-loading-cover" aria-hidden="true">
-        <source media="(max-width: 760px) and (orientation: portrait), (pointer: coarse) and (orientation: portrait)" srcSet={mobilePoster} />
+        <source media={portraitScreen} srcSet={mobilePoster} />
         <img src={poster} alt="" fetchPriority="high" />
       </picture>}
       <div className="video-shade" />

@@ -27,29 +27,40 @@ export const siteContentType = defineType({
   name: "siteContent",
   title: "Portfolio content",
   type: "document",
+  groups: [
+    { name: "hero", title: "Opening reel", default: true },
+    { name: "work", title: "Films & logos" },
+    { name: "services", title: "Services & reviews" },
+    { name: "about", title: "About & contact" },
+    { name: "settings", title: "Navigation & settings" },
+  ],
   fields: [
-    defineField({ name: "copy", title: "Navigation and section text", type: "object",
+    defineField({ group: "settings", name: "copy", title: "Navigation and section text", type: "object",
       description: "Edit the menu, headings, captions and links shown on the homepage. Empty fields use the website defaults.",
       fields: (Object.keys(copyLabels) as Array<keyof typeof defaultPageCopy>).map(name =>
         defineField({ name, title: copyLabels[name], type: "string", initialValue: defaultPageCopy[name], placeholder: defaultPageCopy[name] })),
     }),
-    defineField({ name: "wordmark", title: "Header and footer logo", type: "image" }),
+    defineField({ group: "settings", name: "wordmark", title: "Header and footer logo", type: "image" }),
     defineField({ name: "announcement", title: "Announcement bar", hidden: true, type: "string" }),
-    defineField({ name: "hero", title: "Hero", type: "object", fields: [
-      defineField({ name: "eyebrow", type: "string" }),
+    defineField({ group: "hero", name: "hero", title: "Opening section", type: "object", fieldsets: [
+      { name: "desktop", title: "Desktop · landscape" },
+      { name: "mobile", title: "Mobile · portrait" },
+    ], fields: [
+      defineField({ name: "eyebrow", title: "Small line above the headline", type: "string" }),
       defineField({ name: "title", type: "string" }),
       defineField({ name: "description", type: "text", rows: 2 }),
       defineField({ name: "primaryLabel", title: "Navigation contact button label", type: "string", initialValue: "Get in touch" }),
       link("primaryUrl", "Navigation contact button destination"),
-      defineField({ name: "video", type: "file", options: { accept: "video/*" } }),
-      defineField({ name: "poster", title: "Desktop hero cover", type: "image", description: "A wide image (16:9 works well) shown while the reel loads. Leave empty for the built-in desktop cover." }),
-      defineField({ name: "mobilePoster", title: "Mobile hero cover", type: "image", description: "An upright image (9:16 works well) for phones. Leave empty for the built-in mobile cover." }),
+      defineField({ name: "video", title: "Wide hero video", fieldset: "desktop", type: "file", options: { accept: "video/*" } }),
+      defineField({ name: "poster", fieldset: "desktop", title: "Desktop hero cover", type: "image", description: "A wide image (16:9 works well) shown while the reel loads. Leave empty for the built-in desktop cover." }),
+      defineField({ name: "mobileVideo", title: "Vertical hero video", fieldset: "mobile", type: "file", options: { accept: "video/*" }, description: "Upload a 9:16 reel for portrait screens. Leave empty to use the desktop upload." }),
+      defineField({ name: "mobilePoster", fieldset: "mobile", title: "Mobile hero cover", type: "image", description: "An upright image (9:16 works well) for phones. Leave empty for the built-in mobile cover." }),
     ] }),
-    defineField({ name: "clients", title: "Client logos", type: "array", of: [defineArrayMember({ type: "object", fields: [
+    defineField({ group: "work", name: "clients", title: "Client logos", type: "array", of: [defineArrayMember({ type: "object", fields: [
       defineField({ name: "name", type: "string", validation: (rule) => rule.required() }),
       defineField({ name: "logo", type: "image" }),
     ], preview: { select: { title: "name", media: "logo" } } })] }),
-    defineField({ name: "projects", title: "Projects", type: "array", of: [defineArrayMember({ type: "object", fields: [
+    defineField({ group: "work", name: "projects", title: "Projects", type: "array", of: [defineArrayMember({ type: "object", fields: [
       defineField({ name: "number", title: "Project number", type: "string", hidden: true }),
       defineField({ name: "title", title: "Project name", type: "string", validation: (rule) => rule.required() }),
       defineField({ name: "discipline", title: "Category / subtitle", type: "string", description: "The short line shown beside or beneath the project name." }),
@@ -64,20 +75,20 @@ export const siteContentType = defineType({
       defineField({ name: "timeline", type: "string", hidden: true, readOnly: true }),
       defineField({ name: "result", type: "text", hidden: true, readOnly: true }),
     ], preview: { select: { title: "title", subtitle: "discipline", media: "poster" } } })] }),
-    defineField({ name: "services", type: "array", of: [defineArrayMember({ type: "object", fields: [
+    defineField({ group: "services", name: "services", type: "array", of: [defineArrayMember({ type: "object", fields: [
       defineField({ name: "number", type: "string" }), defineField({ name: "title", type: "string" }), defineField({ name: "description", type: "text", rows: 2 }),
       defineField({ name: "still", title: "Service hover image", type: "image" }),
     ], preview: { select: { title: "title", subtitle: "description" } } })] }),
-    defineField({ name: "testimonials", type: "array", description: "Publish only genuine, approved client quotes.", of: [defineArrayMember({ type: "object", fields: [
+    defineField({ group: "services", name: "testimonials", type: "array", description: "Publish only genuine, approved client quotes.", of: [defineArrayMember({ type: "object", fields: [
       defineField({ name: "quote", type: "text", rows: 4 }), defineField({ name: "name", type: "string" }), defineField({ name: "role", type: "string" }), defineField({ name: "company", type: "string" }),
     ], preview: { select: { title: "name", subtitle: "company" } } })] }),
-    defineField({ name: "about", type: "object", fields: [
+    defineField({ group: "about", name: "about", type: "object", fields: [
       defineField({ name: "kicker", type: "string" }), defineField({ name: "title", type: "string" }), defineField({ name: "lead", type: "text", rows: 3 }), defineField({ name: "body", type: "text", rows: 4 }), defineField({ name: "portrait", type: "image", options: { hotspot: true } }), defineField({ name: "availability", type: "array", of: [{ type: "string" }] }),
     ] }),
-    defineField({ name: "contact", type: "object", fields: [
+    defineField({ group: "about", name: "contact", type: "object", fields: [
       defineField({ name: "email", type: "string" }), link("instagram", "Instagram URL"), link("linkedin", "LinkedIn URL"),
     ] }),
-    defineField({ name: "seo", type: "object", fields: [
+    defineField({ group: "settings", name: "seo", type: "object", fields: [
       defineField({ name: "title", type: "string" }), defineField({ name: "description", type: "text", rows: 3 }), defineField({ name: "domain", type: "url", description: "Final value: https://rahulkotak.com" }),
     ] }),
   ],

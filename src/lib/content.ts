@@ -1,5 +1,6 @@
 export type MediaAsset = {
   url: string;
+  mobileUrl?: string;
   poster?: string;
 };
 
@@ -103,7 +104,7 @@ export const defaultContent: SiteContent = {
     description: "Product commercials and campaigns for brands and agencies. Built at AI speed, at a fraction of traditional cost.",
     primaryLabel: "Get in touch",
     primaryUrl: "#contact",
-    media: { url: "/videos/hero-video.mp4", poster: "/images/posters/hero-wide.webp", mobilePoster: "/images/posters/hero-portrait.webp" },
+    media: { url: "/videos/hero-video.mp4", poster: "/images/posters/sospiro-wide.webp", mobilePoster: "/images/posters/sospiro-portrait.webp" },
   },
   clients: [
     { name: "Sospiro", logo: "/logos/sospiro-logo.png" },

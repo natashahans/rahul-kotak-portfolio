@@ -17,7 +17,7 @@ export default function Hero({ content }: { content: SiteContent["hero"] }) {
         </div>
 
         <div className="hero-media">
-          <HeroShowreel key={content.media.url} src={content.media.url} poster={content.media.poster} mobilePoster={content.media.mobilePoster} />
+          <HeroShowreel key={content.media.url} src={content.media.url} mobileSrc={content.media.mobileUrl} poster={content.media.poster} mobilePoster={content.media.mobilePoster} />
         </div>
       </div>
     </section>
