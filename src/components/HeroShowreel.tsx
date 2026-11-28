@@ -1,99 +1,34 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
-import { flushSync } from "react-dom";
-import VideoPlayer from "@/components/VideoPlayer";
-
-function moveCursor(event: PointerEvent<HTMLElement>) {
-  const surface = event.currentTarget;
-  const badge = surface.querySelector<HTMLElement>(".hero-reel-cursor");
-  if (!badge || !badge.offsetWidth) return;
-
-  const bounds = surface.getBoundingClientRect();
-  const width = surface.clientWidth;
-  const height = surface.clientHeight;
-  const insetX = badge.offsetWidth / 2 + 4;
-  const insetY = badge.offsetHeight / 2 + 4;
-  const x = ((event.clientX - bounds.left) / bounds.width) * width;
-  const y = ((event.clientY - bounds.top) / bounds.height) * height;
-
-  surface.style.setProperty("--reel-x", `${Math.max(insetX, Math.min(x, width - insetX))}px`);
-  surface.style.setProperty("--reel-y", `${Math.max(insetY, Math.min(y, height - insetY))}px`);
-}
-
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-      <path d="M5 3.3v9.4L13 8Z" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-      <path d="m4 4 8 8m0-8-8 8" />
-    </svg>
-  );
-}
+import { useRef, useState } from "react";
 
 export default function HeroShowreel({ src, poster }: { src: string; poster?: string }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const background = useRef<HTMLVideoElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
-
-  function openShowreel() {
-    const player = dialog.current;
-    if (!player || player.open) return;
-
-    player.showModal();
-    background.current?.pause();
-
-    // Mount the player while the click still grants permission to play sound.
-    flushSync(() => setOpen(true));
-    const video = player.querySelector("video");
-    if (video) {
-      video.muted = false;
-      void video.play().catch(() => {});
-    }
-  }
-
-  function closeShowreel() {
-    dialog.current?.close();
-  }
-
-  function resumeHero() {
-    setOpen(false);
-    void background.current?.play().catch(() => {});
-    trigger.current?.focus({ preventScroll: true });
-  }
+  const [muted, setMuted] = useState(true);
 
   return (
     <>
-      <video ref={background} className="hero-background" src={src} poster={poster} autoPlay muted loop playsInline aria-hidden="true" />
-      <div className="video-shade" />
-      <button ref={trigger} className="hero-reel-trigger" type="button" onClick={openShowreel} onPointerMove={moveCursor}>
-        <span className="sr-only">Play showreel</span>
-        <span className="hero-reel-cursor" aria-hidden="true">
-          <PlayIcon />
-          Play
-        </span>
-      </button>
-      <dialog ref={dialog} className="hero-reel-dialog" aria-label="Showreel" onClose={resumeHero}>
-        <button type="button" className="hero-reel-dismiss" aria-label="Close showreel" onClick={closeShowreel} autoFocus>
-          <CloseIcon />
-        </button>
-        {open && (
-          <div className="hero-reel-screen" onPointerMove={moveCursor}>
-            <VideoPlayer src={src} poster={poster} startMuted={false} onSurfaceClick={closeShowreel} />
-            <span className="hero-reel-cursor" aria-hidden="true">
-              <CloseIcon />
-              Close
-            </span>
-          </div>
+      <video ref={background} className="hero-background" poster={poster} autoPlay muted={muted} loop playsInline
+        disablePictureInPicture aria-hidden="true">
+        {src === "/videos/hero-video.mp4" && (
+          <source media="(max-width: 760px), (pointer: coarse)" src="/videos/hero-mobile.mp4" type="video/mp4" />
         )}
-      </dialog>
+        <source src={src} />
+      </video>
+      <div className="video-shade" />
+      <button type="button" className="reel-sound" aria-label={muted ? "Turn background sound on" : "Mute background sound"}
+        onClick={() => {
+          const video = background.current;
+          if (!video) return;
+          video.muted = !video.muted;
+          setMuted(video.muted);
+          void video.play().catch(() => { video.muted = true; setMuted(true); });
+        }}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M6 9v6m4-11v16m4-13v10m4-8v6" />
+          {muted && <path d="m3 3 18 18" />}
+        </svg>
+      </button>
     </>
   );
 }

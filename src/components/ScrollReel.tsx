@@ -99,6 +99,10 @@ export default function ScrollReel({ films }: { films: Project[] }) {
           const video =
             entry.target as HTMLVideoElement;
 
+          if (entry.isIntersecting && !video.hasAttribute("src") && video.dataset.src) {
+            video.src = video.dataset.src;
+          }
+
           if (
             entry.intersectionRatio < 0.35 &&
             !video.muted
@@ -334,7 +338,7 @@ export default function ScrollReel({ films }: { films: Project[] }) {
                     ref={(node) => {
                       videos.current[index] = node;
                     }}
-                    src={film.media.url}
+                    data-src={film.media.url}
                     poster={film.media.poster}
                     autoPlay
                     muted

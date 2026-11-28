@@ -66,10 +66,7 @@ export default async function Home() {
       <main id="top">
         <SmoothScroll />
         <ScrollReveals />
-        <a className="hero-availability" href={content.hero.primaryUrl}>
-          Available worldwide · Start a project ↗
-        </a>
-        <Header />
+        <Header contactUrl={content.hero.primaryUrl} />
 
         <Hero content={content.hero} />
 

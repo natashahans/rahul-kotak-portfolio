@@ -44,6 +44,8 @@ export default function SmoothScroll() {
         Math.max(1.05, 1.05 + distance / 4500)
       );
 
+      // A menu link closes the dialog before this document click handler runs.
+      syncMenuScroll();
       lenis.scrollTo(target, {
         duration,
       });
@@ -51,18 +53,18 @@ export default function SmoothScroll() {
       window.history.pushState(null, "", href);
     };
 
-    const showreel = document.querySelector<HTMLDialogElement>(".hero-reel-dialog");
-    const syncShowreelScroll = () => {
-      if (showreel?.open) {
+    const menu = document.querySelector<HTMLDialogElement>(".masthead-menu");
+    const syncMenuScroll = () => {
+      if (menu?.open) {
         lenis.stop();
       } else {
         lenis.start();
       }
     };
-    const observer = new MutationObserver(syncShowreelScroll);
-    if (showreel) {
-      observer.observe(showreel, { attributes: true, attributeFilter: ["open"] });
-      syncShowreelScroll();
+    const observer = new MutationObserver(syncMenuScroll);
+    if (menu) {
+      observer.observe(menu, { attributes: true, attributeFilter: ["open"] });
+      syncMenuScroll();
     }
 
     document.addEventListener("click", handleAnchorClick);
