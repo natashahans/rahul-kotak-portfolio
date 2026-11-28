@@ -4281,7 +4281,7 @@ html {
 .testimonial-grid blockquote { margin: 0; padding: 34px; border-right: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
 .testimonial-grid blockquote:last-child { border: 0; }
 .testimonial-grid blockquote > p { min-height: 180px; margin: 0; font-size: 22px; line-height: 1.35; }
-.testimonial-grid footer { font: 11px var(--font-mono); text-transform: uppercase; }
+.testimonial-grid footer { font: 12px var(--font-mono); text-transform: uppercase; }
 .testimonial-grid footer span { display: block; margin-top: 7px; opacity: .58; }
 .testimonial-pending { max-width: 680px; margin: 0 0 0 25%; font-size: 24px; line-height: 1.4; }
 .about-contact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
@@ -5046,8 +5046,7 @@ body:has(.hero-reel-dialog[open]) {
 }
 
 .home-content .testimonial-grid blockquote > p {
-  font-size: clamp(1.0625rem, 0.99rem + 0.35vw, 1.3125rem);
-  line-height: 1.45;
+  font: 400 clamp(1rem, 1.2vw, 1.125rem)/1.5 var(--font-mono);
 }
 
 .services-section--index {
@@ -5166,20 +5165,47 @@ body:has(.hero-reel-dialog[open]) {
 }
 
 @media (max-width: 760px) {
+  .home-content .services-section--index .services-header h2 {
+    max-width: 100%;
+    text-wrap: balance;
+  }
+
   .services-section--index .service-row,
   .services-section--index .service-row:has(.service-still) {
-    padding-block: 1.1rem;
-    row-gap: 0.55rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    padding-block: 1.25rem;
+    gap: 0.5rem 1rem;
+  }
+
+  .services-section--index .service-row > span {
+    display: none;
   }
 
   .home-content .services-section--index .service-row h3 {
-    font-weight: 600;
+    grid-column: 1 / -1;
+    font: 500 1.2rem/1.2 var(--font-sans);
+    text-transform: none;
+  }
+
+  .services-section--index .service-row > p,
+  .services-section--index .service-row:has(.service-still) > p {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  .services-section--index .service-row:has(.service-still) > p {
+    grid-column-end: 2;
   }
 
   .home-content .services-section--index .service-row p {
     font-size: 0.875rem;
-    line-height: 1.55;
+    line-height: 1.5;
     opacity: 0.82;
+  }
+
+  .services-section--index .service-still {
+    grid-area: 2 / 2;
+    width: clamp(3.75rem, 16vw, 5rem);
   }
 }
 
@@ -5543,7 +5569,7 @@ body:has(.masthead-menu[open]) {
   letter-spacing: normal;
   text-transform: uppercase;
 }
-.home-content :is(.about-details > p, .service-row p, .services-scope, .testimonial-grid blockquote > p) {
+.home-content :is(.about-details > p, .service-row p, .services-scope) {
   font: 400 12px/1.6 var(--font-mono);
 }
 .home-content :is(.film-copy, .film-copy-mobile) strong {
@@ -5565,7 +5591,7 @@ body:has(.masthead-menu[open]) {
   .hero--editorial .hero-description { font-size: 16px; }
   .home-content :is(.reel-intro, .services-header, .testimonial-section, .about-intro) h2 { font-size: 36px; }
   .home-content .service-row h3 { font-size: 30px; }
-  .home-content :is(.about-details > p, .service-row p, .services-scope, .testimonial-grid blockquote > p) { font-size: 14px; }
+  .home-content :is(.about-details > p, .service-row p, .services-scope) { font-size: 14px; }
 }
 @media (min-width: 1024px) {
   .hero--editorial .hero-title { font-size: 44px !important; }
