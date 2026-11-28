@@ -12,6 +12,14 @@ function MenuIcon() {
   return <span className="menu-glyph" aria-hidden="true"><i /><i /><i /></span>;
 }
 
+function highlightLink(link: HTMLAnchorElement) {
+  const nav = link.parentElement;
+  if (!nav) return;
+  nav.style.setProperty("--highlight-left", `${link.offsetLeft - 12}px`);
+  nav.style.setProperty("--highlight-width", `${link.offsetWidth + 24}px`);
+  nav.dataset.highlight = "visible";
+}
+
 export default function Header({ contactLabel, contactUrl, copy, wordmark }: { wordmark: string; contactLabel: string; contactUrl: string; copy: PageCopy }) {
   const sections = [
     [copy.portfolioNav, "#work"], [copy.servicesNav, "#services-title"],
@@ -30,8 +38,24 @@ export default function Header({ contactLabel, contactUrl, copy, wordmark }: { w
   return (
     <header className="reel-masthead">
       <a className="reel-logo" href="/" aria-label="Rahul Kotak homepage"><Wordmark wordmark={wordmark} /></a>
-      <nav aria-label="Primary navigation">
-        {sections.map(([label, url]) => <a key={url} href={url}>{label}</a>)}
+      <nav
+        aria-label="Primary navigation"
+        className="sliding-nav"
+        onPointerLeave={event => { delete event.currentTarget.dataset.highlight; }}
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) delete event.currentTarget.dataset.highlight;
+        }}
+      >
+        {sections.map(([label, url]) => (
+          <a
+            key={url}
+            href={url}
+            onPointerEnter={event => {
+              if (event.pointerType !== "touch") highlightLink(event.currentTarget);
+            }}
+            onFocus={event => highlightLink(event.currentTarget)}
+          >{label}</a>
+        ))}
       </nav>
       <a className="masthead-contact" href={contactUrl}>{contactLabel} <b aria-hidden="true">›</b></a>
       <button className="masthead-toggle" aria-label="Open menu" {...{ commandfor: "portfolio-menu", command: "show-modal" }} aria-controls="portfolio-menu" aria-expanded={open}
