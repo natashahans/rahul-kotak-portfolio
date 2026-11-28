@@ -22,7 +22,7 @@ export default function MobileBrowserColor() {
       const y = (viewport?.height ?? window.innerHeight) - 1;
       const edge = document.elementFromPoint(window.innerWidth / 2, y);
       let section = edge?.closest("dialog[open], .hero, .home-content > *, .site-footer") ?? null;
-      let color = initialColor;
+      let color = "#000000";
       if (section && !section.matches(".hero, dialog")) {
         while (section && section !== document.body) {
           const background = getComputedStyle(section).backgroundColor;

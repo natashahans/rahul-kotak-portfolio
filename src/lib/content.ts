@@ -24,6 +24,8 @@ export const defaultPageCopy = {
   "clientsHeading": "Helping 20+ brands stand out",
   "workLabel": "Selected work",
   "workHeading": "A selection of recent films.",
+  "workOutro": "More work available on request.",
+  "workContactLabel": "Start a project ↗",
   "workHint": "Scroll to explore · Use the controls to pause",
   "servicesLabel": "Commercial services",
   "servicesHeading": "Commercial production services.",

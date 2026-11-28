@@ -5541,7 +5541,7 @@ body:has(.masthead-menu[open]) {
 
 @media (max-width: 760px), (pointer: coarse) {
   html, body { background-color: var(--mobile-browser-color, #0b0b0d); overscroll-behavior-y: none; }
-  .hero--editorial .hero-inner { min-height: 100dvh; }
+
 }
 
 .portfolio-main { position: relative; }
@@ -5592,8 +5592,10 @@ body:has(.masthead-menu[open]) {
 }
 
 @media (max-width: 760px), (pointer: coarse) {
-  .hero--editorial { min-height: 100lvh; }
+  .hero--editorial { min-height: 100lvh; background: #000; }
   .hero--editorial .hero-inner {
+    position: relative;
+    min-height: 100svh;
     padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right));
   }
   .reel-masthead { padding-top: env(safe-area-inset-top); height: calc(61px + env(safe-area-inset-top)); }

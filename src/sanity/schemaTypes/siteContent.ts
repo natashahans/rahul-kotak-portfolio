@@ -1,6 +1,27 @@
 import { defaultPageCopy } from "../../lib/content";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+const copyLabels: Record<keyof typeof defaultPageCopy, string> = {
+  "portfolioNav": "Navigation · Work link",
+  "servicesNav": "Navigation · Services link",
+  "testimonialsNav": "Navigation · Testimonials link",
+  "aboutNav": "Navigation · About link",
+  "clientsHeading": "Client logos · Heading",
+  "workLabel": "Selected work · Small label",
+  "workHeading": "Selected work · Main heading",
+  "workHint": "Selected work · Viewing instructions",
+  "workOutro": "Selected work · Closing note",
+  "workContactLabel": "Selected work · Contact link",
+  "servicesLabel": "Services · Small label",
+  "servicesHeading": "Services · Main heading",
+  "servicesNote": "Services · Closing note",
+  "testimonialsLabel": "Testimonials · Small label",
+  "testimonialsHeading": "Testimonials · Main heading",
+  "portraitCaption": "About · Portrait caption",
+  "instagramButton": "About · Instagram button",
+  "backToTop": "Footer · Back-to-top link"
+};
+
 const link = (name: string, title: string) => defineField({ name, title, type: "url", validation: (rule) => rule.uri({ allowRelative: true, scheme: ["http", "https", "mailto"] }) });
 
 export const siteContentType = defineType({
@@ -9,11 +30,12 @@ export const siteContentType = defineType({
   type: "document",
   fields: [
     defineField({ name: "copy", title: "Navigation and section text", type: "object",
-      fields: Object.entries(defaultPageCopy).map(([name, initialValue]) =>
-        defineField({ name, type: "string", initialValue, placeholder: initialValue })),
+      description: "Edit the menu, headings, captions and links shown on the homepage. Empty fields use the website defaults.",
+      fields: (Object.keys(copyLabels) as Array<keyof typeof defaultPageCopy>).map(name =>
+        defineField({ name, title: copyLabels[name], type: "string", initialValue: defaultPageCopy[name], placeholder: defaultPageCopy[name] })),
     }),
     defineField({ name: "wordmark", title: "Header and footer logo", type: "image" }),
-    defineField({ name: "announcement", title: "Announcement bar", type: "string" }),
+    defineField({ name: "announcement", title: "Announcement bar", hidden: true, type: "string" }),
     defineField({ name: "hero", title: "Hero", type: "object", fields: [
       defineField({ name: "eyebrow", type: "string" }),
       defineField({ name: "title", type: "string" }),
