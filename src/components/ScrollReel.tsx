@@ -278,6 +278,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
         <button type="button" aria-label="Close expanded film" onClick={() => viewer.current?.close()}>×</button>
         {expandedIndex !== null && <video controls autoPlay playsInline
           src={films[expandedIndex].media.url}
+          poster={films[expandedIndex].media.poster}
           onLoadedData={event => { event.currentTarget.muted = videos.current[expandedIndex]?.muted ?? true; }}
           onLoadedMetadata={event => {
             event.currentTarget.currentTime = videos.current[expandedIndex]?.currentTime ?? 0;

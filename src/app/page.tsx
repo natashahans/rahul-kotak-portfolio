@@ -1,4 +1,3 @@
-import MobileBrowserColor from "@/components/MobileBrowserColor";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -80,7 +79,6 @@ export default async function Home() {
   return (
     <>
       <main id="top" className="portfolio-main">
-        <MobileBrowserColor />
         <SmoothScroll />
         <ScrollReveals />
         <Header wordmark={content.wordmark} copy={content.copy} contactLabel={content.hero.primaryLabel} contactUrl={content.hero.primaryUrl} />

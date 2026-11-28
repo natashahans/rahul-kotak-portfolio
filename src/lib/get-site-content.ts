@@ -1,6 +1,13 @@
 import { defaultContent, type SiteContent } from "./content";
 import { sanityClient } from "@/sanity/client";
 
+const filmPosters: Record<string, string> = {
+  "3a9306662697751f96d710555b78851c7d96f118.mp4": "/images/posters/ramon-bejar.jpg",
+  "97f97781a958d9376a71567edfc37bb8e442b228.mp4": "/images/posters/christian-provenzano.jpg",
+  "a0eaba9638e3d705cbf12e30fb607e828b5cb115.mp4": "/images/posters/thana-parfums.jpg",
+  "a116945feb7f68e7b93e1862579fad67eb80f391.mp4": "/images/posters/if-only-collection.jpg",
+};
+
 const query = `*[_type == "siteContent"][0]{
   copy, announcement, "wordmark":wordmark.asset->url,
   hero{eyebrow,title,description,primaryLabel,primaryUrl,"media":{"url":video.asset->url,"poster":poster.asset->url}},
@@ -35,7 +42,11 @@ export async function getSiteContent(): Promise<SiteContent> {
         },
       },
       clients: content.clients ?? defaultContent.clients,
-      projects: content.projects ?? defaultContent.projects,
+      projects: content.projects?.map(project => {
+        const filename = project.media?.url?.split("/").pop();
+        const poster = project.media?.poster || (filename && filmPosters[filename]);
+        return poster ? { ...project, media: { ...project.media, poster } } : project;
+      }) ?? defaultContent.projects,
       services: content.services ?? defaultContent.services,
       testimonials: content.testimonials ?? defaultContent.testimonials,
       about: {
