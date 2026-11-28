@@ -2432,7 +2432,18 @@ video {
   margin: 46px 0 0;
 }
 
+.portrait-frame { position: relative; overflow: hidden; border-radius: 7px; }
+.portrait-frame > span {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 48%;
+  image-rendering: pixelated;
+  filter: grayscale(1) contrast(1.04);
+}
 .about-portrait img {
+  position: relative;
+  display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
   border-radius: 7px;

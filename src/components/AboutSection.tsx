@@ -1,4 +1,4 @@
-import Image from "next/image";
+import AboutPortrait from "./AboutPortrait";
 import type { SiteContent } from "@/lib/content";
 
 export default function AboutSection({ about, contact, copy }: Pick<SiteContent, "about" | "contact" | "copy">) {
@@ -8,13 +8,7 @@ export default function AboutSection({ about, contact, copy }: Pick<SiteContent,
         <p className="about-kicker">{about.kicker}</p>
         <h2>{about.title}</h2>
         <figure className="about-portrait">
-          <Image
-            src={about.portrait}
-            alt="Rahul Kotak"
-            width={1200}
-            height={1500}
-            sizes="(max-width: 760px) 100vw, 38vw"
-          />
+          <AboutPortrait src={about.portrait} preview={about.portraitPreview} />
           <figcaption>{copy.portraitCaption}</figcaption>
         </figure>
       </div>

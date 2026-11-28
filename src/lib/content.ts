@@ -65,6 +65,7 @@ export type SiteContent = {
     lead: string;
     body: string;
     portrait: string;
+    portraitPreview?: string;
     availability: string[];
   };
   contact: {
@@ -148,6 +149,7 @@ export const defaultContent: SiteContent = {
     lead: "I’m Rahul Kotak, a Dubai-based Visual Art Director and Senior AI Filmmaker creating cinematic product advertising for international brands.",
     body: "From concept, character design, asset creation, and world-building to the final cut, I create hyper-realistic product commercials, CGI advertising, and complete brand campaigns across video and photography—delivered polished, commercial-ready, and faster than traditional production.",
     portrait: "/images/rahul-kotak-portrait.jpg",
+    portraitPreview: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAEKADAAQAAAABAAAAGAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8IAEQgAGAAQAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAMCBAEFAAYHCAkKC//EAMMQAAEDAwIEAwQGBAcGBAgGcwECAAMRBBIhBTETIhAGQVEyFGFxIweBIJFCFaFSM7EkYjAWwXLRQ5I0ggjhU0AlYxc18JNzolBEsoPxJlQ2ZJR0wmDShKMYcOInRTdls1V1pJXDhfLTRnaA40dWZrQJChkaKCkqODk6SElKV1hZWmdoaWp3eHl6hoeIiYqQlpeYmZqgpaanqKmqsLW2t7i5usDExcbHyMnK0NTV1tfY2drg5OXm5+jp6vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAQIAAwQFBgcICQoL/8QAwxEAAgIBAwMDAgMFAgUCBASHAQACEQMQEiEEIDFBEwUwIjJRFEAGMyNhQhVxUjSBUCSRoUOxFgdiNVPw0SVgwUThcvEXgmM2cCZFVJInotIICQoYGRooKSo3ODk6RkdISUpVVldYWVpkZWZnaGlqc3R1dnd4eXqAg4SFhoeIiYqQk5SVlpeYmZqgo6SlpqeoqaqwsrO0tba3uLm6wMLDxMXGx8jJytDT1NXW19jZ2uDi4+Tl5ufo6ery8/T19vf4+fr/2wBDAAICAgICAgMCAgMFAwMDBQYFBQUFBggGBgYGBggKCAgICAgICgoKCgoKCgoMDAwMDAwODg4ODg8PDw8PDw8PDw//2wBDAQICAgQEBAcEBAcQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/2gAMAwEAAhEDEQAAAfpe/wCW5XbOt4yzGL//2gAIAQEAAQUCuF2e22u3qs9ytPF9jbX3hr6rt4ttw8PfWTdmPwn9TUWNr//aAAgBAxEBPwERY+H/2gAIAQIRAT8BM0+X/9oACAEBAAY/AlXl9IIYUcVFx3tksSwyiqVB3sV1N7vGhOefGmGvDzY2+NGEu39KvjmSQXKgH99JGn9df6nudz+0uNH4An+t/wD/xAAzEAEAAwACAgICAgMBAQAAAgsBEQAhMUFRYXGBkaGxwfDREOHxIDBAUGBwgJCgsMDQ4P/aAAgBAQABPyGNdfVJw41W6QWBDDDzuN6YQyEoSI1xHuyDB5QgvzonqxFn5U1rx4B9xX//2gAMAwEAAhEDEQAAELCf/8QAMxEBAQEAAwABAgUFAQEAAQEJAQARITEQQVFhIHHwkYGhsdHB4fEwQFBgcICQoLDA0OD/2gAIAQMRAT8QHJd7/9oACAECEQE/EEj0v//aAAgBAQABPxA9K6UjAAKCAAq9VDohwKYACCIgiQ1bAbiCGhBnNyElCsIjeZctyK8Q4xIQe9x0oPiJ0X3/AD13jf/Z",
     availability: ["Currently working with 20+ brands", "Based in Dubai", "Available worldwide"],
   },
   contact: {

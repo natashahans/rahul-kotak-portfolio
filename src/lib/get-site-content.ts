@@ -15,7 +15,7 @@ const query = `*[_type == "siteContent"][0]{
   projects[]{number,title,discipline,featured,shape,"media":{"url":video.asset->url,"poster":poster.asset->url}},
   services[]{number,title,description,"still":still.asset->url},
   testimonials[]{quote,name,role,company},
-  about{kicker,title,lead,body,"portrait":portrait.asset->url,availability},
+  about{kicker,title,lead,body,"portrait":portrait.asset->url,"portraitPreview":portrait.asset->metadata.lqip,availability},
   contact{email,instagram,linkedin}, seo{title,description,domain}
 }`;
 
@@ -53,6 +53,9 @@ export async function getSiteContent(): Promise<SiteContent> {
         ...defaultContent.about,
         ...content.about,
         portrait: content.about?.portrait || defaultContent.about.portrait,
+        portraitPreview: content.about?.portrait
+          ? content.about.portraitPreview || content.about.portrait + "?w=24&q=45"
+          : defaultContent.about.portraitPreview,
         availability: content.about?.availability ?? defaultContent.about.availability,
       },
       contact: {
