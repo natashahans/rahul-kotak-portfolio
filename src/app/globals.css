@@ -5156,15 +5156,7 @@ body:has(.hero-reel-dialog[open]) {
     grid-area: 1 / 3 / span 2;
   }
 
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .services-section--index .service-still {
-        animation: service-still-enter ease-out both;
-        animation-timeline: view(block);
-        animation-range: entry 0% entry 90%;
-      }
-    }
-  }
+
 }
 
 @media (max-width: 760px) {
@@ -5212,13 +5204,6 @@ body:has(.hero-reel-dialog[open]) {
   }
 }
 
-@keyframes service-still-enter {
-  from {
-    opacity: 0;
-    transform: translateX(0.6rem) scale(0.95);
-  }
-}
-
 @media (min-width: 761px) and (hover: hover) and (pointer: fine) {
   .services-section--index .service-row {
     grid-template-columns: 1.5rem minmax(0, 0.9fr) clamp(4rem, 7vw, 6rem) minmax(0, 1.1fr);
@@ -5245,44 +5230,6 @@ body:has(.hero-reel-dialog[open]) {
       transition: opacity 220ms ease;
     }
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .services-section--index .service-still {
-    animation: service-still-sway 5s ease-in-out infinite alternate;
-    animation-timeline: auto;
-  }
-}
-
-@keyframes service-still-sway {
-  from { rotate: -1.5deg; }
-  to { rotate: 1.5deg; }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .services-section--index {
-      animation: services-color-enter 1s cubic-bezier(.42, 0, .58, 1) both;
-      animation-timeline: view(block);
-      animation-range: entry 0% entry 95%;
-    }
-
-    .services-section--index :is(.services-header > p, .services-scope, .service-row > span),
-    .home-content .services-section--index .service-row p {
-      color: inherit;
-    }
-
-    .services-section--index :is(.services-list, .service-row) {
-      border-color: color-mix(in srgb, currentColor 18%, transparent);
-    }
-  }
-}
-
-@keyframes services-color-enter {
-  from { background-color: #fff; color: #171717; }
-  60% { color: #171717; }
-  78% { color: #efefeb; }
-  to { background-color: #0b0b0d; color: #efefeb; }
 }
 
 .site-footer {
