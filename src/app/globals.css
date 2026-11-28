@@ -4990,7 +4990,11 @@ body:has(.hero-reel-dialog[open]) {
       }
     }
 
-
+    .home-content > .client-strip > * {
+      animation: client-strip-enter cubic-bezier(.22, .7, .28, 1) both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 85%;
+    }
   }
 }
 
@@ -5001,6 +5005,13 @@ body:has(.hero-reel-dialog[open]) {
 @keyframes hero-copy-exit {
   to {
     translate: 0 clamp(-8rem, -15svh, -4rem);
+    opacity: 0;
+  }
+}
+
+@keyframes client-strip-enter {
+  from {
+    translate: 0 clamp(1.75rem, 5svh, 3.5rem);
     opacity: 0;
   }
 }
@@ -5616,22 +5627,15 @@ body:has(.masthead-menu[open]) {
   .menu-top { padding-top: env(safe-area-inset-top); height: calc(61px + env(safe-area-inset-top)); }
 }
 
-@keyframes portfolio-rise {
-  from { clip-path: inset(100% -4px -4px); translate: 0 .65em; }
-  to { clip-path: inset(-4px); translate: 0 0; }
+@keyframes hero-text-rise {
+  from { translate: 0 4px; }
+  to { translate: 0 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .reel-masthead > :is(.reel-logo, .sliding-nav, .masthead-contact, .masthead-toggle),
-  .hero--editorial :is(.hero-eyebrow, .hero-title, .hero-description, .reel-sound) {
-    animation: portfolio-rise 1450ms cubic-bezier(.42, 0, .24, 1) var(--rise-delay, 0ms) backwards;
+  .hero--editorial :is(.hero-eyebrow, .hero-title, .hero-description) {
+    animation: hero-text-rise 800ms ease-in-out backwards;
   }
-  .reel-masthead > .sliding-nav { --rise-delay: 160ms; }
-  .reel-masthead > :is(.masthead-contact, .masthead-toggle) { --rise-delay: 300ms; }
-  .hero--editorial .reel-sound { --rise-delay: 430ms; }
-  .hero--editorial .hero-eyebrow { --rise-delay: 580ms; }
-  .hero--editorial .hero-title { --rise-delay: 800ms; }
-  .hero--editorial .hero-description { --rise-delay: 1050ms; }
 }
 
 .home-content .about-portrait figcaption,
