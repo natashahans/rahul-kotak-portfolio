@@ -12,8 +12,8 @@
   --ticker: #111;
   --cobalt: #111;
 
-  --font-sans: var(--font-geist), Arial, Helvetica, sans-serif;
-  --font-mono: var(--font-plex-mono), "Courier New", monospace;
+  --font-sans: var(--font-monument-grotesk), Arial, Helvetica, sans-serif;
+  --font-mono: var(--font-monument-mono), "Courier New", monospace;
 }
 
 /* ==================================================
@@ -3553,12 +3553,12 @@ html {
   display: none;
 }
 
-/* A useful brand ribbon, rather than a decorative line. */
+:root { --announcement-height: 40px; }
 .announcement-bar {
   position: relative;
   z-index: 220;
   width: 100%;
-  height: 40px;
+  height: var(--announcement-height);
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -3834,7 +3834,8 @@ html {
 }
 
 @media (max-width: 760px) {
-  .announcement-bar { height: 38px; font-size: 10px; }
+  :root { --announcement-height: 38px; }
+  .announcement-bar { font-size: 10px; }
   .site-header { top: 38px; }
   .hero-eyebrow,
   .reel-kicker,
@@ -5347,7 +5348,7 @@ body:has(.hero-reel-dialog[open]) {
 
 @media (max-width: 760px) {
   .home-content .client-strip {
-    padding-bottom: 36px;
+    padding-bottom: 48px;
   }
 
   html {
@@ -5364,7 +5365,7 @@ body:has(.hero-reel-dialog[open]) {
   }
 
   .work-world .reel-intro {
-    padding-top: 48px;
+    padding-top: 60px;
     padding-bottom: 34px;
   }
 }
@@ -5452,7 +5453,7 @@ body:has(.masthead-menu[open]) {
 .menu-top { display: flex; align-items: center; justify-content: flex-end; height: 61px; padding-inline: var(--masthead-inset, clamp(20px, 1.35vw, 32px)); background: transparent; }
 .menu-top button, .masthead-toggle { width: 44px; height: 44px; color: white; background: transparent; border: 0; font-size: 28px; }
 .masthead-menu nav { min-height: calc(100% - 61px); background: #080808; align-content: start; display: grid; gap: 8px; padding: 18px 10vw; }
-.hero--editorial .hero-inner { padding-inline: clamp(20px, 1.35vw, 32px); padding-bottom: max(4svh, env(safe-area-inset-bottom)); }
+.hero--editorial .hero-inner { padding-inline: clamp(20px, 1.35vw, 32px); padding-bottom: max(20px, 4svh, env(safe-area-inset-bottom)); }
 .hero--editorial .hero-copy {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30%); align-items: start;
   gap: 14px 5vw; width: 100%; max-width: none;
@@ -5469,15 +5470,15 @@ body:has(.masthead-menu[open]) {
   font-size: clamp(38px, 3.15vw, 76px) !important; line-height: 1.02 !important; letter-spacing: -.045em !important;
   width: 100% !important; max-width: 25ch !important; text-transform: none; margin: 0; text-wrap: balance;
 }
-.hero--editorial .hero-description { margin: .4em 0 0; max-width: 36ch; font-size: clamp(16px, 1vw, 21px); }
+.hero--editorial .hero-description { margin: .4em 0 0; width: 100%; max-width: none; font-size: clamp(16px, 1vw, 21px); }
 .reel-sound { position: absolute; z-index: 3; top: 66px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; background: transparent; border: 0; color: white; filter: drop-shadow(0 1px 3px #000); cursor: pointer; }
 @media (max-width: 760px) {
   .reel-masthead { height: 61px; grid-template-columns: 1fr auto; }
   .reel-masthead > nav, .masthead-contact { display: none; }
   .masthead-toggle { display: grid; place-items: center; }
   .reel-sound { top: 61px; }
-  .hero--editorial .hero-copy { grid-template-columns: 1fr; gap: 12px; }
-  .hero--editorial .hero-title { font-size: clamp(26px, 7vw, 42px) !important; }
+  .hero--editorial .hero-copy { grid-template-columns: 1fr; gap: 12px; container-type: inline-size; }
+
   .hero--editorial .hero-description { margin-top: 8px; font-size: 15px; line-height: 1.5; }
 }
 
@@ -5508,4 +5509,47 @@ body:has(.masthead-menu[open]) {
 
 @media (max-width: 760px), (pointer: coarse) {
   html, body { background-color: #0b0b0d; overscroll-behavior-y: none; }
+}
+
+.portfolio-main { position: relative; }
+.hero--editorial .hero-title {
+  font: 400 28px/1.04 var(--font-mono) !important;
+  letter-spacing: -.025em !important;
+  text-transform: uppercase;
+}
+.hero--editorial .hero-description {
+  font: 400 14px/1.6 var(--font-mono);
+}
+.home-content :is(.reel-intro, .services-header, .testimonial-section, .about-intro) h2,
+.home-content .service-row h3 {
+  font: 400 24px/1.12 var(--font-mono);
+  letter-spacing: normal;
+  text-transform: uppercase;
+}
+.home-content :is(.about-details > p, .service-row p, .services-scope, .testimonial-grid blockquote > p) {
+  font: 400 12px/1.6 var(--font-mono);
+}
+.home-content :is(.film-copy, .film-copy-mobile) strong {
+  font: 400 18px/1 var(--font-mono);
+  text-transform: uppercase;
+}
+.reel-masthead .masthead-contact, .masthead-menu nav a {
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+}
+@media (max-width: 760px) {
+  .hero--editorial .hero-title {
+    font-size: min(29px, 6.05cqi) !important;
+    max-width: 26ch !important;
+  }
+}
+@media (min-width: 768px) {
+  .hero--editorial .hero-title { font-size: 38px !important; }
+  .hero--editorial .hero-description { font-size: 16px; }
+  .home-content :is(.reel-intro, .services-header, .testimonial-section, .about-intro) h2 { font-size: 36px; }
+  .home-content .service-row h3 { font-size: 30px; }
+  .home-content :is(.about-details > p, .service-row p, .services-scope, .testimonial-grid blockquote > p) { font-size: 14px; }
+}
+@media (min-width: 1024px) {
+  .hero--editorial .hero-title { font-size: 44px !important; }
 }

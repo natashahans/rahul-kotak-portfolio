@@ -2,17 +2,17 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const geist = localFont({
-  src: "./fonts/geist.woff2",
-  weight: "400 700",
-  variable: "--font-geist",
+const monumentSans = localFont({
+  src: "./fonts/monument-grotesk.woff2",
+  weight: "400",
+  variable: "--font-monument-grotesk",
   display: "swap",
 });
 
-const plexMono = localFont({
-  src: "./fonts/ibm-plex-mono.woff2",
+const monumentMono = localFont({
+  src: "./fonts/monument-grotesk-mono.woff2",
   weight: "400",
-  variable: "--font-plex-mono",
+  variable: "--font-monument-mono",
   display: "swap",
 });
 
@@ -108,7 +108,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${plexMono.variable}`}
+      className={`${monumentSans.variable} ${monumentMono.variable}`}
     >
       <body>
         {children}

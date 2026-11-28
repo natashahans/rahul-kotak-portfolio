@@ -1,5 +1,4 @@
 import Footer from "@/components/Footer";
-import AnnouncementBar from "@/components/AnnouncementBar";
 import Header from "@/components/Header";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollReveals from "@/components/ScrollReveals";
@@ -57,7 +56,7 @@ export default async function Home() {
 
   return (
     <>
-      <main id="top">
+      <main id="top" className="portfolio-main">
         <SmoothScroll />
         <ScrollReveals />
         <Header wordmark={content.wordmark} copy={content.copy} contactLabel={content.hero.primaryLabel} contactUrl={content.hero.primaryUrl} />
@@ -65,7 +64,6 @@ export default async function Home() {
         <Hero content={content.hero} />
 
         <div className="home-content">
-          {content.announcement && <AnnouncementBar message={content.announcement} href={content.hero.primaryUrl} />}
           <ClientStrip copy={content.copy} clients={content.clients} />
 
           <div className="work-world">
