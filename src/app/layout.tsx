@@ -42,7 +42,7 @@ const structuredData = {
   ],
 };
 
-export const viewport: Viewport = { themeColor: "#0b0b0d" };
+export const viewport: Viewport = { themeColor: "#0b0b0d", viewportFit: "cover" };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://rahulkotak.com"),

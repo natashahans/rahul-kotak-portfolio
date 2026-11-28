@@ -10,10 +10,32 @@ import ServicesSection from "@/components/ServicesSection";
 import AboutSection from "@/components/AboutSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import { getSiteContent } from "@/lib/get-site-content";
+import type { SiteContent } from "@/lib/content";
 import type { Metadata } from "next";
 
-export async function generateMetadata(): Promise<Metadata> {
+async function getPageContent() {
   const content = await getSiteContent();
+  const preview = process.env.NODE_ENV === "development" && process.env.PORTFOLIO_COPY_PREVIEW;
+  if (!preview) return content;
+  type CopyPreview = Pick<SiteContent, "copy"> & {
+    hero: Pick<SiteContent["hero"], "title" | "eyebrow" | "description" | "primaryLabel">;
+    about: Omit<SiteContent["about"], "portrait">;
+    seo: Pick<SiteContent["seo"], "title" | "description">;
+    services: Record<string, { title: string; description: string }>;
+  };
+  const draft: CopyPreview = JSON.parse(preview);
+  return {
+    ...content,
+    copy: { ...content.copy, ...draft.copy },
+    hero: { ...content.hero, ...draft.hero },
+    about: { ...content.about, ...draft.about },
+    seo: { ...content.seo, ...draft.seo },
+    services: content.services.map(service => ({ ...service, ...draft.services[service.number] })),
+  };
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getPageContent();
 
   return {
     title: content.seo.title,
@@ -49,7 +71,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const content = await getSiteContent();
+  const content = await getPageContent();
 
   const featuredProjects = content.projects
     .filter((project) => project.featured)
