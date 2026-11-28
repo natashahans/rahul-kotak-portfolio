@@ -4990,11 +4990,7 @@ body:has(.hero-reel-dialog[open]) {
       }
     }
 
-    .home-content > .client-strip > * {
-      animation: client-strip-enter cubic-bezier(.22, .7, .28, 1) both;
-      animation-timeline: view(block);
-      animation-range: entry 0% entry 85%;
-    }
+
   }
 }
 
@@ -5005,13 +5001,6 @@ body:has(.hero-reel-dialog[open]) {
 @keyframes hero-copy-exit {
   to {
     translate: 0 clamp(-8rem, -15svh, -4rem);
-    opacity: 0;
-  }
-}
-
-@keyframes client-strip-enter {
-  from {
-    translate: 0 clamp(1.75rem, 5svh, 3.5rem);
     opacity: 0;
   }
 }
@@ -5627,14 +5616,29 @@ body:has(.masthead-menu[open]) {
   .menu-top { padding-top: env(safe-area-inset-top); height: calc(61px + env(safe-area-inset-top)); }
 }
 
-@keyframes hero-text-rise {
-  from { translate: 0 4px; }
-  to { translate: 0 0; }
+@keyframes portfolio-arrive {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero--editorial :is(.hero-eyebrow, .hero-title, .hero-description) {
-    animation: hero-text-rise 800ms ease-in-out backwards;
+  :root {
+    --arrival-ease: cubic-bezier(.62, .02, .2, 1);
+  }
+  @supports (animation-timing-function: linear(0, 1)) {
+    :root {
+      --arrival-ease: linear(0, .0065, .0185, .0388, .0715, .1263, .2301, .4656, .6734, .7767, .8406, .8852, .9176, .9419, .9604, .9742, .9844, .9916, .9964, .9991, 1);
+    }
+  }
+  .reel-masthead > :is(.reel-logo, .sliding-nav, .masthead-contact, .masthead-toggle),
+  .hero--editorial :is(.hero-eyebrow, .hero-title, .hero-description, .reel-sound) {
+    animation: portfolio-arrive 520ms var(--arrival-ease) var(--arrival-delay, 0ms) backwards;
+  }
+  .reel-masthead > .sliding-nav, .hero--editorial .hero-eyebrow { --arrival-delay: 100ms; }
+  .reel-masthead > :is(.masthead-contact, .masthead-toggle), .hero--editorial .hero-title { --arrival-delay: 200ms; }
+  .hero--editorial .hero-description { --arrival-delay: 300ms; }
+  .portfolio-arriving {
+    animation: portfolio-arrive 720ms var(--arrival-ease) var(--arrival-delay, 0ms) backwards;
   }
 }
 
