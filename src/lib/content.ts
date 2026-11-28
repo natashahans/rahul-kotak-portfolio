@@ -52,7 +52,7 @@ export type SiteContent = {
     description: string;
     primaryLabel: string;
     primaryUrl: string;
-    media: MediaAsset;
+    media: MediaAsset & { mobilePoster?: string };
   };
   clients: Array<{ name: string; logo?: string }>;
   projects: Project[];
@@ -103,7 +103,7 @@ export const defaultContent: SiteContent = {
     description: "Product commercials and campaigns for brands and agencies. Built at AI speed, at a fraction of traditional cost.",
     primaryLabel: "Get in touch",
     primaryUrl: "#contact",
-    media: { url: "/videos/hero-video.mp4", poster: "/images/posters/hero-video.jpg" },
+    media: { url: "/videos/hero-video.mp4", poster: "/images/posters/hero-wide.webp", mobilePoster: "/images/posters/hero-portrait.webp" },
   },
   clients: [
     { name: "Sospiro", logo: "/logos/sospiro-logo.png" },

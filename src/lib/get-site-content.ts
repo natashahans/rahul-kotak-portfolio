@@ -10,7 +10,7 @@ const filmPosters: Record<string, string> = {
 
 const query = `*[_type == "siteContent"][0]{
   copy, announcement, "wordmark":wordmark.asset->url,
-  hero{eyebrow,title,description,primaryLabel,primaryUrl,"media":{"url":video.asset->url,"poster":poster.asset->url}},
+  hero{eyebrow,title,description,primaryLabel,primaryUrl,"media":{"url":video.asset->url,"poster":poster.asset->url,"mobilePoster":mobilePoster.asset->url}},
   clients[]{name,"logo":logo.asset->url},
   projects[]{number,title,discipline,featured,shape,"media":{"url":video.asset->url,"poster":poster.asset->url}},
   services[]{number,title,description,"still":still.asset->url},
@@ -38,6 +38,8 @@ export async function getSiteContent(): Promise<SiteContent> {
         media: {
           ...defaultContent.hero.media,
           ...content.hero?.media,
+          poster: content.hero?.media?.poster || defaultContent.hero.media.poster,
+          mobilePoster: content.hero?.media?.mobilePoster || defaultContent.hero.media.mobilePoster,
           url: content.hero?.media?.url || defaultContent.hero.media.url,
         },
       },

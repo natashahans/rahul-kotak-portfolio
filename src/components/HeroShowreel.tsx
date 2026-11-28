@@ -2,11 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function HeroShowreel({ src, poster }: { src: string; poster?: string }) {
+export default function HeroShowreel({ src, poster, mobilePoster }: { src: string; poster?: string; mobilePoster?: string }) {
   const background = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
 
+  const [playing, setPlaying] = useState(false);
+
   useEffect(() => {
+    const video = background.current;
+    if (video && !video.paused && video.readyState >= 2) setPlaying(true);
     function claimSound(event: Event) {
       const active = event.target;
       if (!(active instanceof HTMLVideoElement) || active.paused || active.muted || !active.volume) return;
@@ -24,13 +28,17 @@ export default function HeroShowreel({ src, poster }: { src: string; poster?: st
 
   return (
     <>
-      <video ref={background} className="hero-background" poster={poster} autoPlay muted={muted} loop playsInline
+      <video ref={background} className="hero-background" onPlaying={() => setPlaying(true)} onError={() => setPlaying(false)} autoPlay muted={muted} loop playsInline
         onVolumeChange={event => setMuted(event.currentTarget.muted)} disablePictureInPicture aria-hidden="true">
         {src === "/videos/hero-video.mp4" && (
           <source media="(max-width: 760px), (pointer: coarse)" src="/videos/hero-mobile.mp4" type="video/mp4" />
         )}
         <source src={src} />
       </video>
+      {!playing && <picture className="hero-loading-cover" aria-hidden="true">
+        <source media="(max-width: 760px) and (orientation: portrait), (pointer: coarse) and (orientation: portrait)" srcSet={mobilePoster} />
+        <img src={poster} alt="" fetchPriority="high" />
+      </picture>}
       <div className="video-shade" />
       <button type="button" className="reel-sound" aria-label={muted ? "Turn background sound on" : "Mute background sound"}
         onClick={() => {

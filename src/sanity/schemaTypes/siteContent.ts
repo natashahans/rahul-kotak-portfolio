@@ -42,7 +42,8 @@ export const siteContentType = defineType({
       defineField({ name: "primaryLabel", title: "Navigation contact button label", type: "string", initialValue: "Get in touch" }),
       link("primaryUrl", "Navigation contact button destination"),
       defineField({ name: "video", type: "file", options: { accept: "video/*" } }),
-      defineField({ name: "poster", type: "image", options: { hotspot: true } }),
+      defineField({ name: "poster", title: "Desktop hero cover", type: "image", description: "A wide image (16:9 works well) shown while the reel loads. Leave empty for the built-in desktop cover." }),
+      defineField({ name: "mobilePoster", title: "Mobile hero cover", type: "image", description: "An upright image (9:16 works well) for phones. Leave empty for the built-in mobile cover." }),
     ] }),
     defineField({ name: "clients", title: "Client logos", type: "array", of: [defineArrayMember({ type: "object", fields: [
       defineField({ name: "name", type: "string", validation: (rule) => rule.required() }),
