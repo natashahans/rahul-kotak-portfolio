@@ -58,7 +58,12 @@ export default function Header({ contactLabel, contactUrl, copy, wordmark }: { w
           >{label}</a>
         ))}
       </nav>
-      <a className="masthead-contact" href={contactUrl}>{contactLabel} <b aria-hidden="true">›</b></a>
+      <a className="masthead-contact" href={contactUrl}>
+        {contactLabel}
+        <svg className="masthead-contact-icon" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" focusable="false">
+          <path d="m7 7 8 4-8 4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
+        </svg>
+      </a>
       <button className="masthead-toggle" aria-label="Open menu" {...{ commandfor: "portfolio-menu", command: "show-modal" }} aria-controls="portfolio-menu" aria-expanded={open}
         onClick={() => { menu.current?.showModal(); setOpen(true); }}>
         <MenuIcon />
