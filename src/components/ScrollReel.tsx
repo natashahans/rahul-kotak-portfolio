@@ -5,9 +5,16 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/content";
 
+function prepareVideo(video: HTMLVideoElement) {
+  if (!video.hasAttribute("src") && video.dataset.src) {
+    video.src = video.dataset.src;
+  }
+}
+
 export default function ScrollReel({ films, copy }: { films: Project[]; copy: PageCopy }) {
   const sectionRef = useRef<HTMLElement>(null);
   const videos = useRef<Array<HTMLVideoElement | null>>([]);
+  const manuallyPaused = useRef(new WeakSet<HTMLVideoElement>());
   const activeFilm = useRef<HTMLDivElement | null>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const cursor = useRef<HTMLSpanElement | null>(null);
@@ -94,12 +101,13 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
       syncMutedState();
     };
 
-    const posterObserver = new IntersectionObserver((entries) => {
+    const preloadObserver = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const video = entry.target as HTMLVideoElement;
         if (video.dataset.poster) video.poster = video.dataset.poster;
-        posterObserver.unobserve(video);
+        prepareVideo(video);
+        preloadObserver.unobserve(video);
       }
     }, { rootMargin: "320px 0px" });
 
@@ -109,14 +117,16 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
           const video =
             entry.target as HTMLVideoElement;
 
-          if (entry.isIntersecting && !video.hasAttribute("src") && video.dataset.src) {
-            video.src = video.dataset.src;
-          }
-
-          if (
-            entry.intersectionRatio < 0.35 &&
-            !video.muted
-          ) {
+          if (entry.intersectionRatio >= 0.35) {
+            prepareVideo(video);
+            if (video.paused && !manuallyPaused.current.has(video) && !viewer.current?.open) {
+              // A browser may require a tap. The play control remains available.
+              void video.play().catch(() => {});
+            }
+          } else if (!entry.isIntersecting) {
+            video.muted = true;
+            video.pause();
+          } else if (!video.muted) {
             video.muted = true;
           }
         });
@@ -124,13 +134,13 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
         syncMutedState();
       },
       {
-        threshold: [0, 0.35, 0.7],
+        threshold: [0, 0.35],
       }
     );
 
     videos.current.forEach((video) => {
       if (video) {
-        posterObserver.observe(video);
+        preloadObserver.observe(video);
         observer.observe(video);
       }
     });
@@ -141,7 +151,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
     );
 
     return () => {
-      posterObserver.disconnect();
+      preloadObserver.disconnect();
       observer.disconnect();
 
       window.removeEventListener(
@@ -149,7 +159,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
         claimSound
       );
     };
-  }, []);
+  }, [films]);
 
   async function toggle(index: number) {
     const video = videos.current[index];
@@ -157,6 +167,8 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
     if (!video) return;
 
     if (video.paused) {
+      manuallyPaused.current.delete(video);
+      prepareVideo(video);
       if (video.error) video.load();
       try {
         await video.play();
@@ -165,6 +177,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
         return;
       }
     } else {
+      manuallyPaused.current.add(video);
       video.pause();
     }
 
@@ -356,7 +369,6 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
                     }}
                     data-src={film.media.url}
                     data-poster={film.media.poster}
-                    autoPlay
                     onVolumeChange={event => {
                       const value = event.currentTarget.muted;
                       setMuted(current => current.map((previous, i) => i === index ? value : previous));
