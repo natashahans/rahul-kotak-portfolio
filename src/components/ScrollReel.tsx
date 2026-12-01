@@ -19,7 +19,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
 
 
   const [playing, setPlaying] = useState<boolean[]>(
-    films.map(() => true)
+    films.map(() => false)
   );
 
   const [muted, setMuted] = useState<boolean[]>(
@@ -94,6 +94,15 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
       syncMutedState();
     };
 
+    const posterObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const video = entry.target as HTMLVideoElement;
+        if (video.dataset.poster) video.poster = video.dataset.poster;
+        posterObserver.unobserve(video);
+      }
+    }, { rootMargin: "320px 0px" });
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -121,6 +130,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
 
     videos.current.forEach((video) => {
       if (video) {
+        posterObserver.observe(video);
         observer.observe(video);
       }
     });
@@ -131,6 +141,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
     );
 
     return () => {
+      posterObserver.disconnect();
       observer.disconnect();
 
       window.removeEventListener(
@@ -146,7 +157,13 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
     if (!video) return;
 
     if (video.paused) {
-      await video.play();
+      if (video.error) video.load();
+      try {
+        await video.play();
+      } catch {
+        setPlaying(current => current.map((value, i) => i === index ? false : value));
+        return;
+      }
     } else {
       video.pause();
     }
@@ -312,7 +329,8 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
 
       <div className="film-stack">
         {films.map((film, index) => {
-          const playable = Boolean(film.media.url) && !unavailableVideos.includes(film.media.url);
+          const playable = Boolean(film.media.url);
+          const filmLabel = `${film.title}, film ${index + 1} of ${films.length}`;
 
           return (
             <article
@@ -337,7 +355,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
                       videos.current[index] = node;
                     }}
                     data-src={film.media.url}
-                    poster={film.media.poster}
+                    data-poster={film.media.poster}
                     autoPlay
                     onVolumeChange={event => {
                       const value = event.currentTarget.muted;
@@ -347,9 +365,11 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
                     loop
                     playsInline
                     preload="metadata"
+                    onPlaying={() => setUnavailableVideos(current => current.filter(url => url !== film.media.url))}
                     onPlay={() => setPlaying(current => current.map((value, i) => i === index || value))}
                     onPause={() => setPlaying(current => current.map((value, i) => i !== index && value))}
                     onError={() => {
+                      setPlaying(current => current.map((value, i) => i === index ? false : value));
                       leaveCursor();
                       setUnavailableVideos((current) => current.includes(film.media.url)
                         ? current
@@ -367,7 +387,7 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
 
                 {playable && (
                   <button className="film-expand" type="button"
-                    aria-label={`View ${film.title} fullscreen`}
+                    aria-label={`View ${filmLabel} fullscreen`}
                     onClick={() => void expandFilm(index)}>
                     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
                       <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
@@ -412,8 +432,8 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
                       type="button"
                       aria-label={
                         muted[index]
-                          ? "Turn sound on"
-                          : "Turn sound off"
+                          ? `Turn sound on for ${filmLabel}`
+                          : `Mute ${filmLabel}`
                       }
                       onClick={() =>
                         toggleSound(index)
@@ -443,8 +463,8 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
                       type="button"
                       aria-label={
                         playing[index]
-                          ? "Pause film"
-                          : "Play film"
+                          ? `Pause ${filmLabel}`
+                          : `${unavailableVideos.includes(film.media.url) ? "Retry" : "Play"} ${filmLabel}`
                       }
                       onClick={() => {
                         void toggle(index);

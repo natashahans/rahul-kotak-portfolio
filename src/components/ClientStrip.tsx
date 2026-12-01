@@ -2,7 +2,13 @@ import type { PageCopy } from "@/lib/content";
 import Image from "next/image";
 import type { SiteContent } from "@/lib/content";
 
-export default function ClientStrip({ clients, copy }: { clients: SiteContent["clients"]; copy: PageCopy }) {
+export default function ClientStrip({
+  clients,
+  copy,
+}: {
+  clients: SiteContent["clients"];
+  copy: PageCopy;
+}) {
   return (
     <section className="client-strip">
       <p className="client-label">{copy.clientsHeading}</p>
@@ -16,7 +22,7 @@ export default function ClientStrip({ clients, copy }: { clients: SiteContent["c
                   src={client.logo}
                   alt={client.name}
                   fill
-                  sizes="(max-width: 760px) 128px, 156px"
+                  sizes="(max-width: 760px) 96px, 120px"
                 />
               </div>
             ) : (

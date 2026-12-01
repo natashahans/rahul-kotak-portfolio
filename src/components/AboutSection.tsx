@@ -2,6 +2,17 @@ import AboutPortrait from "./AboutPortrait";
 import type { SiteContent } from "@/lib/content";
 
 export default function AboutSection({ about, contact, copy }: Pick<SiteContent, "about" | "contact" | "copy">) {
+  const availability = about.availability.flatMap(item =>
+    /^working with 20\+ brands\s+dubai, uae\s+open to projects worldwide$/i.test(item.trim())
+      ? ["Working with 20+ brands", "Dubai, UAE", "Open to projects worldwide"]
+      : [item]
+  );
+  const details = availability.filter((item, index, items) => {
+    const label = item.trim().toLowerCase();
+    if (/^(based in )?dubai(, uae)?$/.test(label) && /\bdubai\b/i.test(about.lead)) return false;
+    if (label === "open to projects worldwide" && items.some(value => value.trim().toLowerCase() === "available worldwide")) return false;
+    return label && items.findIndex(value => value.trim().toLowerCase() === label) === index;
+  });
   return (
     <section className="about-section" id="contact">
       <div className="about-intro">
@@ -19,8 +30,8 @@ export default function AboutSection({ about, contact, copy }: Pick<SiteContent,
         <p>
           {about.body}
         </p>
-        <div className="about-services" aria-label="Services">
-          {about.availability.map((item) => <span key={item}>{item}</span>)}
+        <div className="about-services" role="group" aria-label="Experience and availability">
+          {details.map((item) => <span key={item}>{item}</span>)}
         </div>
         <a
           className="about-conversation"

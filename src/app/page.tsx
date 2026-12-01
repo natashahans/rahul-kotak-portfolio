@@ -12,6 +12,31 @@ import { getSiteContent } from "@/lib/get-site-content";
 import type { SiteContent } from "@/lib/content";
 import type { Metadata } from "next";
 
+function personMetadata(email: string, profiles: string[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Rahul Kotak",
+    url: "https://rahulkotak.com",
+    image: "https://rahulkotak.com/images/rahul-kotak-portrait.jpg",
+    jobTitle: "Visual Art Director & Senior AI Filmmaker",
+    email: `mailto:${email}`,
+    sameAs: profiles,
+    homeLocation: {
+      "@type": "Place",
+      name: "Dubai, United Arab Emirates",
+    },
+    knowsAbout: [
+      "Product commercials",
+      "Brand films",
+      "CGI advertising",
+      "3D animation",
+      "AI filmmaking",
+      "Visual art direction",
+    ],
+  };
+}
+
 async function getPageContent() {
   const content = await getSiteContent();
   const preview = process.env.NODE_ENV === "development" && process.env.PORTFOLIO_COPY_PREVIEW;
@@ -78,6 +103,9 @@ export default async function Home() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: JSON.stringify(personMetadata(content.contact.email, [content.contact.instagram, content.contact.linkedin])).replace(/</g, "\\u003c"),
+      }} />
       <main id="top" className="portfolio-main">
         <SmoothScroll />
         <ScrollReveals />

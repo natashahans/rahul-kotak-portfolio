@@ -1,3 +1,6 @@
+import desktopCover from "@/app/hero-covers/desktop.webp";
+import portraitCover from "@/app/hero-covers/portrait.webp";
+import { cache } from "react";
 import { defaultContent, type SiteContent } from "./content";
 import { sanityClient } from "@/sanity/client";
 
@@ -9,12 +12,17 @@ const filmPosters: Record<string, string> = {
 };
 
 function heroCover(url: string | undefined, width: number) {
-  return url ? url + "?w=" + width + "&fit=max&auto=format&q=78" : undefined;
+  if (!url) return undefined;
+  // These exact Sanity assets ship with the page. New Studio uploads use the CDN immediately.
+  const filename = url.split("/").pop();
+  if (filename === "de7811704ac4c6abe5a639f92a790617887b9625-1080x1920.png") return portraitCover.src;
+  if (filename === "d1ea20bc49a681603084dd5112b23f650a77402e-1832x886.png") return desktopCover.src;
+  return url + "?w=" + width + "&fit=max&auto=format&q=78";
 }
 
 const query = `*[_type == "siteContent"][0]{
   copy, announcement, "wordmark":wordmark.asset->url,
-  hero{eyebrow,title,description,primaryLabel,primaryUrl,"media":{"mobileUrl":mobileVideo.asset->url,"url":video.asset->url,"poster":poster.asset->url,"mobilePoster":mobilePoster.asset->url}},
+  hero{eyebrow,title,description,primaryLabel,primaryUrl,"media":{"mobileUrl":mobileVideo.asset->url,"url":video.asset->url,"poster":poster.asset->url,"mobilePoster":mobilePoster.asset->url,"posterPreview":poster.asset->metadata.lqip,"mobilePreview":mobilePoster.asset->metadata.lqip}},
   clients[]{name,"logo":logo.asset->url},
   projects[]{number,title,discipline,featured,shape,"media":{"url":video.asset->url,"poster":poster.asset->url}},
   services[]{number,title,description,"still":still.asset->url},
@@ -23,12 +31,16 @@ const query = `*[_type == "siteContent"][0]{
   contact{email,instagram,linkedin}, seo{title,description,domain}
 }`;
 
-export async function getSiteContent(): Promise<SiteContent> {
+// Keep successful published reads briefly on warm servers. Draft previews stay fresh.
+let published: { content: SiteContent; expires: number } | undefined;
+
+export const getSiteContent = cache(async (): Promise<SiteContent> => {
+  if (process.env.NODE_ENV === "production" && published && published.expires > Date.now()) return published.content;
   if (!sanityClient) return defaultContent;
   try {
     const content = await sanityClient.fetch<SiteContent | null>(query, {}, { cache: "no-store" });
     if (!content) return defaultContent;
-    return {
+    const resolved: SiteContent = {
       ...defaultContent,
       ...content,
       copy: { ...defaultContent.copy, ...content.copy },
@@ -79,7 +91,9 @@ export async function getSiteContent(): Promise<SiteContent> {
         domain: content.seo?.domain || defaultContent.seo.domain,
       },
     };
+    if (process.env.NODE_ENV === "production") published = { content: resolved, expires: Date.now() + 30_000 };
+    return resolved;
   } catch {
     return defaultContent;
   }
-}
+});

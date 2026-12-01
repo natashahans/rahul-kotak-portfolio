@@ -1,6 +1,7 @@
 "use client";
 
 import type { PageCopy } from "@/lib/content";
+import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -37,7 +38,7 @@ export default function Header({ contactLabel, contactUrl, copy, wordmark }: { w
 
   return (
     <header className="reel-masthead">
-      <a className="reel-logo" href="/" aria-label="Rahul Kotak homepage"><Wordmark wordmark={wordmark} /></a>
+      <Link className="reel-logo" href="/" aria-label="Rahul Kotak homepage"><Wordmark wordmark={wordmark} /></Link>
       <nav
         aria-label="Primary navigation"
         className="sliding-nav"

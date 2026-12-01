@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const portraitScreen = "(max-width: 760px) and (orientation: portrait), (pointer: coarse) and (orientation: portrait)";
+import { portraitScreen } from "@/lib/hero-screen";
 
 export default function HeroShowreel({ src, mobileSrc, poster, mobilePoster }: { src: string; mobileSrc?: string; poster?: string; mobilePoster?: string }) {
   const background = useRef<HTMLVideoElement>(null);
@@ -35,6 +35,8 @@ export default function HeroShowreel({ src, mobileSrc, poster, mobilePoster }: {
     const screen = window.matchMedia(portraitScreen);
     const selectVideo = () => {
       const url = screen.matches && portraitVideo ? portraitVideo : src;
+      const cover = screen.matches ? mobilePoster || poster : poster;
+      if (cover) video.poster = cover;
       if (video.getAttribute("src") !== url) {
         setPlaying(false);
         video.src = url;
@@ -43,13 +45,13 @@ export default function HeroShowreel({ src, mobileSrc, poster, mobilePoster }: {
     selectVideo();
     screen.addEventListener("change", selectVideo);
     return () => screen.removeEventListener("change", selectVideo);
-  }, [src, portraitVideo]);
+  }, [src, portraitVideo, poster, mobilePoster]);
 
   return (
     <>
       <video ref={background} className="hero-background" onLoadStart={() => setPlaying(false)} onPlaying={() => setPlaying(true)} onError={() => setPlaying(false)} autoPlay muted={muted} loop playsInline
         onVolumeChange={event => setMuted(event.currentTarget.muted)} disablePictureInPicture aria-hidden="true" />
-      {!playing && <picture className="hero-loading-cover" aria-hidden="true">
+      {!playing && <picture className="hero-loading-cover">
         <source media={portraitScreen} srcSet={mobilePoster} />
         <img src={poster} alt="" fetchPriority="high" />
       </picture>}

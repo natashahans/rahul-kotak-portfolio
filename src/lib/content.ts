@@ -53,7 +53,7 @@ export type SiteContent = {
     description: string;
     primaryLabel: string;
     primaryUrl: string;
-    media: MediaAsset & { mobilePoster?: string };
+    media: MediaAsset & { mobilePoster?: string; posterPreview?: string; mobilePreview?: string };
   };
   clients: Array<{ name: string; logo?: string }>;
   projects: Project[];

@@ -48,6 +48,10 @@ export default function SmoothScroll() {
       syncMenuScroll();
       lenis.scrollTo(target, {
         duration,
+        onComplete: () => {
+          if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+          target.focus({ preventScroll: true });
+        },
       });
 
       window.history.pushState(null, "", href);
