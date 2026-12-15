@@ -52,39 +52,43 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
     const lastFrame = last.querySelector(".film-button") ?? last;
 
     function updateTheme() {
+      if (!desktop.matches) {
+        reel?.removeAttribute("data-dark");
+        reel?.style.removeProperty("--work-bg");
+        return;
+      }
       const viewportHeight = window.innerHeight;
       const top = stack!.getBoundingClientRect().top;
       const progress = Math.max(0, Math.min(1, (viewportHeight - top) / (viewportHeight * 0.8)));
-      if (desktop.matches) {
-        panels[0].style.setProperty("--film-scale", String(0.32 + progress * 0.68));
-        let front = 0;
-        frames.forEach((frame, index) => {
-          const bounds = frame.getBoundingClientRect();
-          if (bounds.top + bounds.height / 2 <= viewportHeight / 2 + 2) front = index;
-        });
-        panels.forEach((panel, index) => panel.toggleAttribute("data-covered", index < front));
-      }
+      panels[0].style.setProperty("--film-scale", String(0.32 + progress * 0.68));
+      let front = 0;
+      frames.forEach((frame, index) => {
+        const bounds = frame.getBoundingClientRect();
+        if (bounds.top + bounds.height / 2 <= viewportHeight / 2 + 2) front = index;
+      });
+      panels.forEach((panel, index) => panel.toggleAttribute("data-covered", index < front));
       if (panels.length < 3) return;
       const frame = lastFrame.getBoundingClientRect();
       const frameCenter = frame.top + frame.height / 2;
-      // Touch layouts have no pinned opening film or extra space before film two.
-      const fadeIn = desktop.matches
-        ? (viewportHeight * 1.85 - second.getBoundingClientRect().top) / (viewportHeight * 0.52)
-        : (viewportHeight * 0.8 - top) / (viewportHeight * 0.48);
+      const fadeIn = (viewportHeight * 1.85 - second.getBoundingClientRect().top) / (viewportHeight * 0.52);
       const fadeOut = (frameCenter - viewportHeight * 0.52) / (viewportHeight * 0.38);
       const darkness = Math.max(0, Math.min(1, fadeIn, fadeOut));
       const shade = Math.round(255 - 250 * darkness);
       reel?.style.setProperty("--work-bg", `rgb(${shade} ${shade} ${shade})`);
       reel?.toggleAttribute("data-dark", darkness > 0.55);
     }
-    updateTheme();
-    desktop.addEventListener("change", updateTheme);
-    window.addEventListener("scroll", updateTheme, { passive: true });
+    function syncLayout() {
+      window.removeEventListener("scroll", updateTheme);
+      if (desktop.matches) window.addEventListener("scroll", updateTheme, { passive: true });
+      updateTheme();
+    }
+    syncLayout();
+    desktop.addEventListener("change", syncLayout);
     window.addEventListener("resize", updateTheme);
     return () => {
       window.removeEventListener("scroll", updateTheme);
       window.removeEventListener("resize", updateTheme);
-      desktop.removeEventListener("change", updateTheme);
+      desktop.removeEventListener("change", syncLayout);
       observer.disconnect();
       reel.removeAttribute("data-dark");
       reel.style.removeProperty("--work-bg");

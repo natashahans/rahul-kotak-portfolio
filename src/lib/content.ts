@@ -56,7 +56,7 @@ export type SiteContent = {
     primaryUrl: string;
     media: MediaAsset & { mobilePoster?: string; posterPreview?: string; mobilePreview?: string };
   };
-  clients: Array<{ _key?: string; name: string; logo?: string }>;
+  clients: Array<{ _key?: string; name: string; logo?: string; aspectRatio?: number }>;
   projects: Project[];
   services: Array<{ _key?: string; number: string; title: string; description: string; still?: string }>;
   testimonials: Testimonial[];

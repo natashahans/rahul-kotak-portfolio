@@ -38,7 +38,7 @@ export const siteContentType = defineType({
     { name: "settings", title: "Navigation & settings" },
   ],
   fields: [
-    defineField({ group: ["settings", "logos", "services", "reviews"], name: "copy", title: "Headings, labels and navigation", type: "object", options: { collapsible: true, collapsed: true },
+    defineField({ group: ["settings", "logos", "services", "reviews", "work", "about"], name: "copy", title: "Headings, labels and navigation", type: "object", options: { collapsible: true, collapsed: true },
       description: "Edit the menu, headings, captions and links shown on the homepage. Empty fields use the website defaults.",
       fields: (Object.keys(copyLabels) as Array<keyof typeof defaultPageCopy>).map(name =>
         defineField({ name, title: copyLabels[name], type: "string", initialValue: defaultPageCopy[name], placeholder: defaultPageCopy[name] })),
@@ -79,7 +79,13 @@ export const siteContentType = defineType({
         },
       })],
     }),
-    defineField({ group: "work", name: "projects", title: "Projects", type: "array", of: [defineArrayMember({ type: "object", fields: [
+    defineField({ group: "work", name: "projects", title: "Projects", type: "array",
+      validation: rule => rule.custom(projects => {
+        const featured = projects?.filter(project => (project as { featured?: boolean }).featured).length ?? 0;
+        if (!featured) return "Select at least one featured film to display in Selected Films.";
+        return featured <= 5 || "Only the first five featured films appear. Reorder the list or uncheck extras.";
+      }).warning(),
+      of: [defineArrayMember({ type: "object", fields: [
       defineField({ name: "number", title: "Project number", type: "string", hidden: true }),
       defineField({ name: "title", title: "Project name", type: "string", validation: (rule) => rule.required() }),
       defineField({ name: "discipline", title: "Category / subtitle", type: "string", description: "The short line shown beside or beneath the project name." }),
@@ -110,13 +116,13 @@ export const siteContentType = defineType({
       })],
     }),
     defineField({ group: "reviews", name: "testimonials", type: "array", description: "Publish only genuine, approved client quotes.", of: [defineArrayMember({ type: "object", fields: [
-      defineField({ name: "quote", type: "text", rows: 4 }), defineField({ name: "name", type: "string" }), defineField({ name: "role", type: "string" }), defineField({ name: "company", type: "string" }),
+      defineField({ name: "quote", type: "text", rows: 4, validation: rule => rule.required() }), defineField({ name: "name", type: "string" }), defineField({ name: "role", type: "string" }), defineField({ name: "company", type: "string" }),
     ], preview: { select: { title: "name", subtitle: "company" } } })] }),
     defineField({ group: "about", name: "about", type: "object", fields: [
       defineField({ name: "kicker", type: "string" }), defineField({ name: "title", type: "string" }), defineField({ name: "lead", type: "text", rows: 3 }), defineField({ name: "body", type: "text", rows: 4 }), defineField({ name: "portrait", type: "image", options: { hotspot: true } }), defineField({ name: "availability", type: "array", of: [{ type: "string" }] }),
     ] }),
     defineField({ group: "about", name: "contact", type: "object", fields: [
-      defineField({ name: "email", type: "string" }), link("instagram", "Instagram URL"), link("linkedin", "LinkedIn URL"),
+      defineField({ name: "email", type: "string", validation: rule => rule.email() }), link("instagram", "Instagram URL"), link("linkedin", "LinkedIn URL"),
     ] }),
     defineField({ group: "settings", name: "seo", type: "object", fields: [
       defineField({ name: "title", type: "string" }), defineField({ name: "description", type: "text", rows: 3 }), defineField({ name: "domain", type: "url", description: "Final value: https://rahulkotak.com" }),

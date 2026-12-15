@@ -1,11 +1,25 @@
 "use client";
 
-import { defineConfig } from "sanity";
+import { useEffect } from "react";
+import { defineConfig, type LayoutProps } from "sanity";
+import { useRouter } from "sanity/router";
 import { structureTool } from "sanity/structure";
-import { dataset, projectId } from "./src/sanity/env";
+import { dataset, portfolioId, projectId } from "./src/sanity/env";
 import { schemaTypes } from "./src/sanity/schemaTypes";
 
+function PortfolioLayout(props: LayoutProps) {
+  const { state, navigateUrl } = useRouter();
+  useEffect(() => {
+    const { pathname, search, hash } = window.location;
+    if (/^\/studio(?:\/structure)?\/?$/.test(pathname)) {
+      navigateUrl({ path: "/studio/structure/portfolio" + search + hash, replace: true });
+    }
+  }, [state, navigateUrl]);
+  return props.renderDefault(props);
+}
+
 export default defineConfig({
+  studio: { components: { layout: PortfolioLayout } },
   name: "rahul_portfolio",
   title: "Rahul Kotak Portfolio",
   projectId,
@@ -24,7 +38,7 @@ export default defineConfig({
               .child(
                 S.document()
                   .schemaType("siteContent")
-                  .documentId("236b3d75-0ebc-42ee-9326-11c63044eb3c")
+                  .documentId(portfolioId)
                   .title("Edit your website"),
               ),
           ]),

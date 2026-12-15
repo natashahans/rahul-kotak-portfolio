@@ -73,8 +73,8 @@ export default function Header({ contactLabel, contactUrl, copy, wordmark }: { w
           <button aria-label="Close menu" {...{ commandfor: "portfolio-menu", command: "close" }} onClick={() => menu.current?.close()}><MenuIcon /></button>
         </div>
         <nav aria-label="Mobile navigation">
-          {[...sections, [contactLabel, contactUrl]].map(([label, url]) =>
-            <a key={label} href={url} onClick={() => menu.current?.close()}>{label}</a>)}
+          {[...sections, [contactLabel, contactUrl]].map(([label, url], index) =>
+            <a key={index} href={url} onClick={() => menu.current?.close()}>{label}</a>)}
         </nav>
       </dialog>
     </header>

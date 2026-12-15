@@ -10,7 +10,7 @@ export default function TestimonialsSection({ testimonials, copy }: { testimonia
         {visible.map((item, index) => (
           <blockquote key={`${item.name}-${index}`}>
             <p>“{item.quote}”</p>
-            <footer>{item.name}<span>{item.role} · {item.company}</span></footer>
+            <footer>{item.name}<span>{[item.role, item.company].filter(Boolean).join(" · ")}</span></footer>
           </blockquote>
         ))}
       </div>

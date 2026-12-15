@@ -26,7 +26,7 @@ export default function SmoothScroll() {
       const href = link.getAttribute("href");
       if (!href || href === "#") return;
 
-      const target = document.querySelector<HTMLElement>(href);
+      const target = document.getElementById(href.slice(1));
       if (!target) return;
 
       event.preventDefault();

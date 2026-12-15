@@ -1181,8 +1181,12 @@ video {
 
 .client-logo-frame {
   position: relative;
-  width: min(100%, clamp(96px, 9vw, 120px));
+  max-width: 100%;
   height: clamp(40px, 4vw, 54px);
+}
+
+@media (max-width: 760px) {
+  .client-logo-frame { height: 36px; scale: 0.86; }
 }
 
 .client-logo-frame img {
@@ -5240,6 +5244,21 @@ body:has(.hero-reel-dialog[open]) {
   }
 }
 
+@media (max-width: 760px), (pointer: coarse), (hover: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    .services-section--index {
+      background: color-mix(in srgb, #0b0b0d calc(var(--services-darkness, 1) * 100%), white);
+      color: white;
+    }
+    .services-section--index[data-light] { color: black; }
+    .services-section--index :is(.services-header > p, .services-scope, .service-row > span),
+    .home-content .services-section--index .service-row p { color: inherit; }
+    .services-section--index :is(.services-list, .service-row) {
+      border-color: color-mix(in srgb, currentColor 18%, transparent);
+    }
+  }
+}
+
 .site-footer {
   background: var(--paper);
   color: var(--ink);
@@ -5636,6 +5655,10 @@ body:has(.masthead-menu[open]) {
   .work-world .film-copy-mobile { background: var(--work-bg) !important; }
   .work-world .film-stack .film-button { max-width: 140dvh; border: 0; }
   .work-world .film-panel:first-child { margin-bottom: 48svh !important; }
+  .work-world .film-panel:first-child .film-controls {
+    scale: calc(1 / var(--film-scale, 1));
+    transform-origin: top right;
+  }
   .work-world .film-panel:first-child .film-button {
     scale: var(--film-scale, 1);
     transform-origin: center center;
@@ -5644,7 +5667,7 @@ body:has(.masthead-menu[open]) {
 .contact-footer { background: var(--paper); color: var(--ink); border-top: 1px solid var(--line); }
 .contact-footer-inner { width: min(1200px, calc(100% - 48px)); padding-block: clamp(32px, 5vw, 64px) 12px; }
 .contact-footer h2 { font: 400 24px/1.12 var(--font-sans); text-transform: uppercase; margin-bottom: 10px; }
-.footer-email { display: inline-flex; align-items: center; min-height: 44px; gap: .5em; font: 400 16px/1.6 var(--font-sans); }
+.footer-email { overflow-wrap: anywhere; max-width: 100%; display: inline-flex; align-items: center; min-height: 44px; gap: .5em; font: 400 16px/1.6 var(--font-sans); }
 .contact-footer a:hover { text-decoration: underline; text-underline-offset: .25em; }
 .footer-signoff { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .footer-signoff img { width: 120px; height: auto; }

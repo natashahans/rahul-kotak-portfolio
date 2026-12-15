@@ -2,6 +2,7 @@ import desktopCover from "@/app/hero-covers/desktop.webp";
 import portraitCover from "@/app/hero-covers/portrait.webp";
 import { cache } from "react";
 import { defaultContent, type SiteContent } from "./content";
+import { portfolioId } from "@/sanity/env";
 import { sanityClient } from "@/sanity/client";
 
 const filmPosters: Record<string, string> = {
@@ -20,10 +21,10 @@ function heroCover(url: string | undefined, width: number) {
   return url + "?w=" + width + "&fit=max&auto=format&q=78";
 }
 
-const query = `*[_type == "siteContent"][0]{
+const query = `*[_type == "siteContent" && _id == $portfolioId][0]{
   copy, announcement, "wordmark":wordmark.asset->url,
   hero{eyebrow,title,description,primaryLabel,primaryUrl,"media":{"mobileUrl":mobileVideo.asset->url,"url":video.asset->url,"poster":poster.asset->url,"mobilePoster":mobilePoster.asset->url,"posterPreview":poster.asset->metadata.lqip,"mobilePreview":mobilePoster.asset->metadata.lqip}},
-  clients[]{_key,name,"logo":logo.asset->url,"filename":logo.asset->originalFilename},
+  clients[]{_key,name,"logo":logo.asset->url,"filename":logo.asset->originalFilename,"aspectRatio":logo.asset->metadata.dimensions.aspectRatio},
   projects[]{number,title,discipline,featured,shape,"media":{"url":video.asset->url,"poster":poster.asset->url}},
   services[]{_key,number,title,description,"still":still.asset->url},
   testimonials[]{quote,name,role,company},
@@ -38,7 +39,7 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
   if (process.env.NODE_ENV === "production" && published && published.expires > Date.now()) return published.content;
   if (!sanityClient) return defaultContent;
   try {
-    const content = await sanityClient.fetch<SiteContent | null>(query, {}, { cache: "no-store" });
+    const content = await sanityClient.fetch<SiteContent | null>(query, { portfolioId }, { cache: "no-store" });
     if (!content) return defaultContent;
     const resolved: SiteContent = {
       ...defaultContent,
@@ -49,6 +50,7 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
       hero: {
         ...defaultContent.hero,
         ...content.hero,
+        title: content.hero?.title || defaultContent.hero.title,
         primaryLabel: content.hero?.primaryLabel ?? defaultContent.hero.primaryLabel,
         primaryUrl: content.hero?.primaryUrl ?? defaultContent.hero.primaryUrl,
         media: {
@@ -62,7 +64,7 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
       clients: content.clients?.flatMap((client: SiteContent["clients"][number] & { filename?: string }) => {
         const name = client.name?.trim() || client.filename?.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
         if (!name && !client.logo) return [];
-        return [{ _key: client._key, name: name || "Client logo", logo: client.logo }];
+        return [{ _key: client._key, name: name || "Client logo", logo: client.logo, aspectRatio: client.aspectRatio }];
       }) ?? defaultContent.clients,
       projects: content.projects?.map(project => {
         const filename = project.media?.url?.split("/").pop();
@@ -101,6 +103,6 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
     if (process.env.NODE_ENV === "production") published = { content: resolved, expires: Date.now() + 30_000 };
     return resolved;
   } catch {
-    return defaultContent;
+    return published?.content ?? defaultContent;
   }
 });
