@@ -14,10 +14,20 @@ export default defineConfig({
     structureTool({
       title: "Website editor",
       structure: (S) =>
-        S.document()
-          .schemaType("siteContent")
-          .documentId("236b3d75-0ebc-42ee-9326-11c63044eb3c")
-          .title("Edit your website"),
+        S.list()
+          .title("Website")
+          .items([
+            S.listItem()
+              .id("portfolio")
+              .title("Edit your website")
+              .schemaType("siteContent")
+              .child(
+                S.document()
+                  .schemaType("siteContent")
+                  .documentId("236b3d75-0ebc-42ee-9326-11c63044eb3c")
+                  .title("Edit your website"),
+              ),
+          ]),
     }),
   ],
   document: {

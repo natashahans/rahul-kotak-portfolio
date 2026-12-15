@@ -67,7 +67,10 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
       if (panels.length < 3) return;
       const frame = lastFrame.getBoundingClientRect();
       const frameCenter = frame.top + frame.height / 2;
-      const fadeIn = (viewportHeight * 1.85 - second.getBoundingClientRect().top) / (viewportHeight * 0.52);
+      // Touch layouts have no pinned opening film or extra space before film two.
+      const fadeIn = desktop.matches
+        ? (viewportHeight * 1.85 - second.getBoundingClientRect().top) / (viewportHeight * 0.52)
+        : (viewportHeight * 0.8 - top) / (viewportHeight * 0.48);
       const fadeOut = (frameCenter - viewportHeight * 0.52) / (viewportHeight * 0.38);
       const darkness = Math.max(0, Math.min(1, fadeIn, fadeOut));
       const shade = Math.round(255 - 250 * darkness);
