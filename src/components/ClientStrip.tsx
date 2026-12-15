@@ -14,8 +14,8 @@ export default function ClientStrip({
       <p className="client-label">{copy.clientsHeading}</p>
 
       <div className="client-grid">
-        {clients.map((client) => (
-          <div key={client.name} className="client-logo">
+        {clients.map((client, index) => (
+          <div key={client._key ?? index} className="client-logo">
             {client.logo ? (
               <div className="client-logo-frame">
                 <Image

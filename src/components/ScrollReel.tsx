@@ -34,6 +34,61 @@ export default function ScrollReel({ films, copy }: { films: Project[]; copy: Pa
   );
 
   useEffect(() => {
+    const reel = sectionRef.current;
+    if (!reel) return;
+    const panels = reel.querySelectorAll<HTMLElement>(".film-panel");
+    const second = panels[1];
+    const stack = reel.querySelector<HTMLElement>(".film-stack");
+    if (!panels.length || !stack) return;
+    const last = panels[panels.length - 1];
+    const frames = reel.querySelectorAll<HTMLElement>(".film-panel .film-button");
+    const desktop = window.matchMedia("(min-width: 761px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const measureFrames = () => {
+      frames.forEach(frame => frame.parentElement?.style.setProperty("--film-half-height", `${frame.offsetTop + frame.offsetHeight / 2}px`));
+    };
+    measureFrames();
+    const observer = new ResizeObserver(() => { measureFrames(); updateTheme(); });
+    frames.forEach(frame => observer.observe(frame));
+    const lastFrame = last.querySelector(".film-button") ?? last;
+
+    function updateTheme() {
+      const viewportHeight = window.innerHeight;
+      const top = stack!.getBoundingClientRect().top;
+      const progress = Math.max(0, Math.min(1, (viewportHeight - top) / (viewportHeight * 0.8)));
+      if (desktop.matches) {
+        panels[0].style.setProperty("--film-scale", String(0.32 + progress * 0.68));
+        let front = 0;
+        frames.forEach((frame, index) => {
+          const bounds = frame.getBoundingClientRect();
+          if (bounds.top + bounds.height / 2 <= viewportHeight / 2 + 2) front = index;
+        });
+        panels.forEach((panel, index) => panel.toggleAttribute("data-covered", index < front));
+      }
+      if (panels.length < 3) return;
+      const frame = lastFrame.getBoundingClientRect();
+      const frameCenter = frame.top + frame.height / 2;
+      const fadeIn = (viewportHeight * 1.85 - second.getBoundingClientRect().top) / (viewportHeight * 0.52);
+      const fadeOut = (frameCenter - viewportHeight * 0.52) / (viewportHeight * 0.38);
+      const darkness = Math.max(0, Math.min(1, fadeIn, fadeOut));
+      const shade = Math.round(255 - 250 * darkness);
+      reel?.style.setProperty("--work-bg", `rgb(${shade} ${shade} ${shade})`);
+      reel?.toggleAttribute("data-dark", darkness > 0.55);
+    }
+    updateTheme();
+    desktop.addEventListener("change", updateTheme);
+    window.addEventListener("scroll", updateTheme, { passive: true });
+    window.addEventListener("resize", updateTheme);
+    return () => {
+      window.removeEventListener("scroll", updateTheme);
+      window.removeEventListener("resize", updateTheme);
+      desktop.removeEventListener("change", updateTheme);
+      observer.disconnect();
+      reel.removeAttribute("data-dark");
+      reel.style.removeProperty("--work-bg");
+    };
+  }, [films.length]);
+
+  useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 

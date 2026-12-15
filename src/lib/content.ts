@@ -34,6 +34,7 @@ export const defaultPageCopy = {
   "testimonialsHeading": "Trusted to carry the idea through.",
   "portraitCaption": "Rahul Kotak · Visual artist",
   "instagramButton": "Message on Instagram",
+  "footerHeading": "Have a brief?",
   "backToTop": "Back to top",
   "portfolioNav": "Portfolio",
   "servicesNav": "Services",
@@ -55,9 +56,9 @@ export type SiteContent = {
     primaryUrl: string;
     media: MediaAsset & { mobilePoster?: string; posterPreview?: string; mobilePreview?: string };
   };
-  clients: Array<{ name: string; logo?: string }>;
+  clients: Array<{ _key?: string; name: string; logo?: string }>;
   projects: Project[];
-  services: Array<{ number: string; title: string; description: string; still?: string }>;
+  services: Array<{ _key?: string; number: string; title: string; description: string; still?: string }>;
   testimonials: Testimonial[];
   about: {
     kicker: string;

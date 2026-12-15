@@ -39,7 +39,7 @@ function personMetadata(email: string, profiles: string[]) {
 
 async function getPageContent() {
   const content = await getSiteContent();
-  const preview = process.env.NODE_ENV === "development" && process.env.PORTFOLIO_COPY_PREVIEW;
+  const preview = process.env.NODE_ENV === "development" && process.env.ENABLE_COPY_PREVIEW === "true" && process.env.PORTFOLIO_COPY_PREVIEW;
   if (!preview) return content;
   type CopyPreview = Pick<SiteContent, "copy"> & {
     hero: Pick<SiteContent["hero"], "title" | "eyebrow" | "description" | "primaryLabel">;
@@ -130,7 +130,7 @@ export default async function Home() {
           />
         </div>
       </main>
-      <Footer wordmark={content.wordmark} copy={content.copy} />
+      <Footer email={content.contact.email} wordmark={content.wordmark} copy={content.copy} />
     </>
   );
 }

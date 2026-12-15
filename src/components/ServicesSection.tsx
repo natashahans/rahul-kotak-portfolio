@@ -22,7 +22,7 @@ export default function ServicesSection({ services, copy }: { services: SiteCont
             const still = service.still || serviceStills.get((service.title ?? "").trim().toLowerCase());
 
             return (
-              <article className="service-row" key={service.number}>
+              <article className="service-row" key={service._key ?? service.number}>
                 <span>{service.number}</span>
                 <h3>{service.title}</h3>
                 {still && (

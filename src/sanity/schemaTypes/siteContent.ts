@@ -18,6 +18,7 @@ const copyLabels: Record<keyof typeof defaultPageCopy, string> = {
   "testimonialsHeading": "Testimonials · Main heading",
   "portraitCaption": "About · Portrait caption",
   "instagramButton": "About · Instagram button",
+  "footerHeading": "Footer · Contact heading",
   "backToTop": "Footer · Back-to-top link"
 };
 
@@ -29,13 +30,15 @@ export const siteContentType = defineType({
   type: "document",
   groups: [
     { name: "hero", title: "Opening reel", default: true },
-    { name: "work", title: "Films & logos" },
-    { name: "services", title: "Services & reviews" },
+    { name: "work", title: "Films" },
+    { name: "logos", title: "Client logos" },
+    { name: "services", title: "Services" },
+    { name: "reviews", title: "Reviews" },
     { name: "about", title: "About & contact" },
     { name: "settings", title: "Navigation & settings" },
   ],
   fields: [
-    defineField({ group: "settings", name: "copy", title: "Navigation and section text", type: "object",
+    defineField({ group: ["settings", "logos", "services", "reviews"], name: "copy", title: "Headings, labels and navigation", type: "object", options: { collapsible: true, collapsed: true },
       description: "Edit the menu, headings, captions and links shown on the homepage. Empty fields use the website defaults.",
       fields: (Object.keys(copyLabels) as Array<keyof typeof defaultPageCopy>).map(name =>
         defineField({ name, title: copyLabels[name], type: "string", initialValue: defaultPageCopy[name], placeholder: defaultPageCopy[name] })),
@@ -56,10 +59,26 @@ export const siteContentType = defineType({
       defineField({ name: "mobileVideo", title: "Vertical hero video", fieldset: "mobile", type: "file", options: { accept: "video/*" }, description: "Upload a 9:16 reel for portrait screens. Leave empty to use the desktop upload." }),
       defineField({ name: "mobilePoster", fieldset: "mobile", title: "Mobile hero cover", type: "image", description: "An upright image (9:16 works well) for phones. Leave empty for the built-in mobile cover." }),
     ] }),
-    defineField({ group: "work", name: "clients", title: "Client logos", type: "array", of: [defineArrayMember({ type: "object", fields: [
-      defineField({ name: "name", type: "string", validation: (rule) => rule.required() }),
-      defineField({ name: "logo", type: "image" }),
-    ], preview: { select: { title: "name", media: "logo" } } })] }),
+    defineField({
+      group: "logos", name: "clients", title: "Client logos", type: "array",
+      description: "Add a client, upload or select a logo, then publish. Use a dark logo on a transparent background for the white page.",
+      of: [defineArrayMember({
+        type: "object", title: "Client",
+        fields: [
+          defineField({ name: "logo", title: "Logo", type: "image" }),
+          defineField({ name: "name", title: "Client name", type: "string",
+            description: "Used for screen readers and shown as text when there is no image. Defaults to the uploaded filename." }),
+        ],
+        validation: rule => rule.custom(value => {
+          const client = value as { name?: string; logo?: { asset?: { _ref?: string } } } | undefined;
+          return Boolean(client?.name?.trim() || client?.logo?.asset?._ref) || "Upload a logo or enter a client name.";
+        }),
+        preview: {
+          select: { name: "name", filename: "logo.asset.originalFilename", media: "logo" },
+          prepare: ({ name, filename, media }) => ({ title: name?.trim() || filename || "New client", media }),
+        },
+      })],
+    }),
     defineField({ group: "work", name: "projects", title: "Projects", type: "array", of: [defineArrayMember({ type: "object", fields: [
       defineField({ name: "number", title: "Project number", type: "string", hidden: true }),
       defineField({ name: "title", title: "Project name", type: "string", validation: (rule) => rule.required() }),
@@ -75,11 +94,22 @@ export const siteContentType = defineType({
       defineField({ name: "timeline", type: "string", hidden: true, readOnly: true }),
       defineField({ name: "result", type: "text", hidden: true, readOnly: true }),
     ], preview: { select: { title: "title", subtitle: "discipline", media: "poster" } } })] }),
-    defineField({ group: "services", name: "services", type: "array", of: [defineArrayMember({ type: "object", fields: [
-      defineField({ name: "number", type: "string" }), defineField({ name: "title", type: "string" }), defineField({ name: "description", type: "text", rows: 2 }),
-      defineField({ name: "still", title: "Service hover image", type: "image" }),
-    ], preview: { select: { title: "title", subtitle: "description" } } })] }),
-    defineField({ group: "services", name: "testimonials", type: "array", description: "Publish only genuine, approved client quotes.", of: [defineArrayMember({ type: "object", fields: [
+    defineField({
+      group: "services", name: "services", title: "Services", type: "array",
+      description: "Open a service to edit its text or photo. Drag to reorder. Numbers follow the list order. Edit the section heading and closing note above.",
+      of: [defineArrayMember({
+        type: "object", title: "Service",
+        fields: [
+          defineField({ name: "number", type: "string", hidden: true }),
+          defineField({ name: "title", title: "Service name", type: "string", validation: rule => rule.required() }),
+          defineField({ name: "description", type: "text", rows: 3 }),
+          defineField({ name: "still", title: "Service photo", type: "image",
+            description: "Shown on hover on desktop and beside the service on mobile." }),
+        ],
+        preview: { select: { title: "title", subtitle: "description", media: "still" } },
+      })],
+    }),
+    defineField({ group: "reviews", name: "testimonials", type: "array", description: "Publish only genuine, approved client quotes.", of: [defineArrayMember({ type: "object", fields: [
       defineField({ name: "quote", type: "text", rows: 4 }), defineField({ name: "name", type: "string" }), defineField({ name: "role", type: "string" }), defineField({ name: "company", type: "string" }),
     ], preview: { select: { title: "name", subtitle: "company" } } })] }),
     defineField({ group: "about", name: "about", type: "object", fields: [

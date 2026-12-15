@@ -23,9 +23,9 @@ function heroCover(url: string | undefined, width: number) {
 const query = `*[_type == "siteContent"][0]{
   copy, announcement, "wordmark":wordmark.asset->url,
   hero{eyebrow,title,description,primaryLabel,primaryUrl,"media":{"mobileUrl":mobileVideo.asset->url,"url":video.asset->url,"poster":poster.asset->url,"mobilePoster":mobilePoster.asset->url,"posterPreview":poster.asset->metadata.lqip,"mobilePreview":mobilePoster.asset->metadata.lqip}},
-  clients[]{name,"logo":logo.asset->url},
+  clients[]{_key,name,"logo":logo.asset->url,"filename":logo.asset->originalFilename},
   projects[]{number,title,discipline,featured,shape,"media":{"url":video.asset->url,"poster":poster.asset->url}},
-  services[]{number,title,description,"still":still.asset->url},
+  services[]{_key,number,title,description,"still":still.asset->url},
   testimonials[]{quote,name,role,company},
   about{kicker,title,lead,body,"portrait":portrait.asset->url,"portraitPreview":portrait.asset->metadata.lqip,availability},
   contact{email,instagram,linkedin}, seo{title,description,domain}
@@ -59,13 +59,20 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
           url: content.hero?.media?.url || defaultContent.hero.media.url,
         },
       },
-      clients: content.clients ?? defaultContent.clients,
+      clients: content.clients?.flatMap((client: SiteContent["clients"][number] & { filename?: string }) => {
+        const name = client.name?.trim() || client.filename?.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+        if (!name && !client.logo) return [];
+        return [{ _key: client._key, name: name || "Client logo", logo: client.logo }];
+      }) ?? defaultContent.clients,
       projects: content.projects?.map(project => {
         const filename = project.media?.url?.split("/").pop();
         const poster = project.media?.poster || (filename && filmPosters[filename]);
         return poster ? { ...project, media: { ...project.media, poster } } : project;
       }) ?? defaultContent.projects,
-      services: content.services ?? defaultContent.services,
+      services: content.services?.map((service, index) => ({
+        ...service,
+        number: String(index + 1).padStart(2, "0"),
+      })) ?? defaultContent.services,
       testimonials: content.testimonials ?? defaultContent.testimonials,
       about: {
         ...defaultContent.about,
